@@ -10,6 +10,8 @@
 <style>
 :root{color-scheme:light;--bg:#faf8f4;--card:#fff;--ink:#163640;--mute:#5d6d73;--line:#e2e0d8;--acc:#0b3a47;--accs:#dcebef;--red:#b42318;--redbg:#fdecea;--org:#a15c07;--orgbg:#fff4e0}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+.topnav{display:flex;gap:6px;flex-wrap:wrap}.topnav a{text-decoration:none;color:var(--mute);font:600 14px Montserrat,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}.topnav a.on{background:var(--ink);color:#fff;box-shadow:none}
+
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:860px;margin:0 auto;padding:14px max(4vw,14px) 120px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -77,7 +79,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <div class="wrap">
   <div class="head">
     <img src="logo-nivo.jpg" alt="NIVO Mantenimiento y Proyectos">
-    <div><span class="badge" id="admBadge" hidden>Administrador</span> <a class="link" href="#" id="crmLink" target="_blank" rel="noopener" hidden>CRM</a> <button class="link" id="admBtn" hidden>Salir</button></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><nav class="topnav" id="admNav" hidden><a href="#" id="crmLink">CRM de ventas</a><a class="on">Cotizador Nivo</a></nav><span class="badge" id="admBadge" hidden>Administrador</span><button class="link" id="admBtn" hidden>Salir</button></div>
   </div>
 
   <div id="intro">
@@ -155,8 +157,8 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 </div>
 
 <dialog id="ldlg"><form class="frm" id="fLogin">
-  <h2 style="margin:0">Clave de acceso</h2>
-  <label>Clave de 6 dígitos<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required style="font-size:24px;letter-spacing:.4em;text-align:center"></label>
+  <h2 style="margin:0">Acceso</h2>
+  <label>Clave<input name="pin" type="password" autocomplete="current-password" required style="font-size:22px;letter-spacing:.3em;text-align:center"></label>
   <div class="err" id="loginErr"></div>
   <div class="btns"><button class="b pri">Entrar</button></div>
 </form></dialog>
@@ -244,7 +246,7 @@ $("#cSearch").oninput=e=>{const q=e.target.value.trim().toLowerCase();$$(".ci").
 function modoAdmin(on){
   admin=on;if(on){$(".wrap").hidden=false;$("#totbar").hidden=false}$$(".adm").forEach(el=>el.hidden=!on);$$(".cli").forEach(el=>el.hidden=on);
   $("#intro").hidden=on;$("#demoBanner").hidden=on;$("#admBadge").hidden=!on;$("#okMsg").hidden=true;
-  $("#admBtn").hidden=!on;$("#crmLink").hidden=!on||!(window.NV_CONFIG||{}).CRM_URL;$("#crmLink").href=(window.NV_CONFIG||{}).CRM_URL||"#";
+  $("#admBtn").hidden=!on;$("#admNav").hidden=!on||!(window.NV_CONFIG||{}).CRM_URL;$("#crmLink").href=(window.NV_CONFIG||{}).CRM_URL||"#";
   $("#cSave").textContent=on?"Guardar cotización":"Solicitar cotización formal";
   if(!on)ctTab("cotizar");
 }
@@ -252,7 +254,7 @@ $("#admBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("#ldlg").addEventListener("cancel",e=>e.preventDefault());
 $("#fLogin").onsubmit=async e=>{e.preventDefault();
   const pin=e.target.pin.value.trim();
-  if(!/^\d{6}$/.test(pin)){$("#loginErr").textContent="La clave son 6 dígitos.";return}
+  if(!pin)return;
   const {error}=await sb.auth.signInWithPassword({email:(window.NV_CONFIG||{}).ADMIN_EMAIL,password:pin});
   if(error){$("#loginErr").textContent="Clave incorrecta.";e.target.pin.value="";return}
   $("#ldlg").close();modoAdmin(true);cargarAdmin()};
