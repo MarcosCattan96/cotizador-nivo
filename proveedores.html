@@ -137,19 +137,19 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   </div>
   <h1>Proveedores</h1>
   <div class="tabs" id="tabs">
-    <button data-t="resumen" class="on">Resumen</button>
-    <button data-t="directorio">Directorio</button>
+    <button data-t="directorio" class="on">Directorio</button>
     <button data-t="catalogo">Catálogo de servicios</button>
     <button data-t="cotizaciones">Cotizaciones y precios</button>
     <button data-t="comparador">Comparador</button>
     <button data-t="evaluaciones">Evaluaciones</button>
     <button data-t="config">Configuración</button>
+    <button data-t="resumen">Resumen</button>
   </div>
   <p class="sub" id="status">Cargando…</p>
 
-  <section data-v="resumen"><div id="vResumen"></div></section>
+  <section data-v="resumen" hidden><div id="vResumen"></div></section>
 
-  <section data-v="directorio" hidden>
+  <section data-v="directorio">
     <div class="bar">
       <input class="grow" id="dQ" type="search" placeholder="Buscar proveedor, contacto, especialidad o zona">
       <select id="dCat"><option value="">Todas las categorías</option></select>
@@ -389,7 +389,7 @@ const UNIDADES=["Por visita","Por hora","Por día","Por metro cuadrado","Por met
 const CRIT=[["calidad","Calidad del trabajo"],["precio","Precio y relación calidad-precio"],["puntualidad","Puntualidad y cumplimiento"],["respuesta","Tiempo de respuesta"],["garantia","Garantía y atención posterior"],["comunicacion","Comunicación y profesionalismo"],["limpieza","Limpieza y orden"]];
 const estCls=e=>"e-"+String(e).replace(/[ ,]+/g,"-").replace(/-sin-evaluar/,"");
 let D={cats:[],servs:[],provs:[],links:[],evals:[],cots:[],cfg:{pesos:{},meta:3},res:[]};
-let tab="resumen";
+let tab="directorio";
 
 /* ---------- sesión y carga ---------- */
 async function iniciar(){
