@@ -75,7 +75,7 @@ td.num{text-align:right;white-space:nowrap}
 .pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .pc-nom{font-weight:700;font-size:16px;line-height:1.25}
 .pc-tags{display:flex;gap:6px;flex-wrap:wrap}.pc-tags:empty{display:none}
-.pc-serv{margin-top:-4px}
+.pc-sv{display:flex;gap:5px;flex-wrap:wrap}.svc{font-size:12px;padding:3px 8px;border-radius:8px;background:#f1f3f4;color:var(--mute)}.svc.on{background:var(--accs);color:var(--acc);font-weight:600}.svc.more{background:none;padding-left:2px}
 .pc-dat{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .pc-dat li{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start}
 .pc-src{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -534,7 +534,7 @@ function rDirectorio(){
       <div class="pc-top"><div><div class="pc-nom">${esc(p.nombre)}</div>${p.contacto?`<div class="sub">${esc(p.contacto)}</div>`:""}</div><span class="pill ${estCls(p.estado)}">${esc(p.estado)}</span></div>
       <div class="pc-tags">${p.origen==="claude"?`<span class="pill claude" title="Encontrado por Claude en internet">✨ Claude</span>`:""}${p.factura?'<span class="pill ok">Factura</span>':""}${p.emergencias?'<span class="pill warn">24 h / urgencias</span>':""}${riesgo?'<span class="pill bad">Falta documentación</span>':""}${nc?`<span class="pill acc">${nc} cotiz.</span>`:""}</div>
       <div class="pc-rate">${estrellas(rr.v)}${rr.n?` <span class="sub">(${rr.n} eval.)</span>`:""}</div>${w&&!/aún sin evaluaciones/.test(w)?`<div class="why">${esc(w)}</div>`:""}
-      ${grp!=="servicio"?`<div class="sub pc-serv">${sid?esc(serv(sid)?.nombre):esc(ss.slice(0,3).map(s=>s.nombre).join(" · "))+(ss.length>3?` +${ss.length-3}`:"")||"Sin servicios"}</div>`:""}
+      <div class="pc-sv">${ss.length?ss.slice(0,5).map(s=>`<span class="svc${s.id===sid?" on":""}">${esc(s.nombre)}</span>`).join("")+(ss.length>5?`<span class="svc more">+${ss.length-5} más</span>`:""):'<span class="sub">Sin servicios asignados</span>'}</div>
       <ul class="pc-dat">${datos.map(([i,v])=>`<li><span>${i}</span><div>${v}</div></li>`).join("")}</ul>
       ${p.origen==="claude"&&p.fuente?`<div class="sub pc-src">Fuente: ${fuenteLink(p)}</div>`:""}
       <div class="pc-act"><div class="acts">${contactos(p)}</div><button class="b sec sm" data-ficha="${esc(p.id)}">Ver ficha</button></div>
