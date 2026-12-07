@@ -75,6 +75,10 @@ details.cat{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px
 details.cat>summary{cursor:pointer;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 16px;border-top:1px solid var(--line);font-size:14px}
 .srow.off{opacity:.45}
+.pbtn{border:0;cursor:pointer;font:600 12px Montserrat,sans-serif}
+.plist{background:#f7f8fa;border-top:1px solid var(--line);padding:4px 16px 8px 28px}
+.pitem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer;font-size:14px}
+.pitem:last-child{border-bottom:0}.pitem:hover b{text-decoration:underline}
 .cmp{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .cmpc{flex:0 0 260px;scroll-snap-align:start;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:14px;font-size:13px}
 .cmpc .ln{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #eee}
@@ -580,12 +584,19 @@ $("#pCancel").onclick=()=>$("#dlgProv").close();
 /* ---------- CATÁLOGO ---------- */
 function rCatalogo(){
   const q=$("#cQ").value.trim().toLowerCase(),off=$("#cOff").checked,meta=+D.cfg.meta||3;
-  $("#vCatalogo").innerHTML=`<p class="sub">${D.servs.filter(s=>s.activo).length} servicios activos en ${D.cats.filter(c=>c.activo).length} categorías. Toca un servicio para editarlo, fusionarlo o marcarlo como prioritario.</p>`+
+  $("#vCatalogo").innerHTML=`<p class="sub">${D.servs.filter(s=>s.activo).length} servicios activos en ${D.cats.filter(c=>c.activo).length} categorías. Toca el número de proveedores para ver la lista. Toca el servicio para editarlo.</p>`+
   D.cats.slice().sort((a,b)=>a.orden-b.orden).filter(c=>off||c.activo).map(c=>{
     const ss=D.servs.filter(s=>s.categoria_id===c.id&&(off||s.activo)&&(!q||s.nombre.toLowerCase().includes(q)));if(q&&!ss.length)return"";
     const cub=ss.filter(s=>provsDe(s.id).length).length;
-    return `<details class="cat"${q?" open":""}><summary><span>${esc(c.nombre)}${c.activo?"":' <span class="pill">desactivada</span>'}</span><span class="sub">${cub}/${ss.length} con proveedor <button type="button" class="b sec sm" data-cat="${esc(c.id)}">Editar</button></span></summary>
-      ${ss.map(s=>{const n=provsDe(s.id).filter(p=>p.estado!=="Inactivo").length;return `<div class="srow${s.activo?"":" off"}" data-sv="${esc(s.id)}" style="cursor:pointer"><span>${esc(s.nombre)}${s.prioritario?' <span class="pill acc">prioritario</span>':""}${s.riesgo?' <span class="pill bad">riesgo</span>':""}</span><span class="pill ${!n?"bad":n===1||(s.prioritario&&n<meta)?"warn":"ok"}">${n} prov.</span><span class="sub">Editar</span></div>`}).join("")}</details>`}).join("");
+    return `<details class="cat" data-cid="${esc(c.id)}"${q||catAb.has(c.id)?" open":""}><summary><span>${esc(c.nombre)}${c.activo?"":' <span class="pill">desactivada</span>'}</span><span class="sub">${cub}/${ss.length} con proveedor <button type="button" class="b sec sm" data-cat="${esc(c.id)}">Editar</button></span></summary>
+      ${ss.map(s=>{const n=provsDe(s.id).filter(p=>p.estado!=="Inactivo").length;return `<div class="srow${s.activo?"":" off"}" data-sv="${esc(s.id)}" style="cursor:pointer"><span>${esc(s.nombre)}${s.prioritario?' <span class="pill acc">prioritario</span>':""}${s.riesgo?' <span class="pill bad">riesgo</span>':""}</span><button type="button" class="pill pbtn ${!n?"bad":n===1||(s.prioritario&&n<meta)?"warn":"ok"}" data-lst="${esc(s.id)}" title="Ver proveedores">${n} prov. ${abiertos.has(s.id)?"▴":"▾"}</button><span class="sub">Editar</span></div>${abiertos.has(s.id)?listaProvs(s.id):""}`}).join("")}</details>`}).join("");
+}
+const abiertos=new Set(),catAb=new Set();
+$("#vCatalogo").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.cid)d.open?catAb.add(d.dataset.cid):catAb.delete(d.dataset.cid)},true);
+function listaProvs(sid){
+  const ps=provsDe(sid).sort((a,b)=>(a.estado==="Inactivo")-(b.estado==="Inactivo")||a.nombre.localeCompare(b.nombre));
+  if(!ps.length)return `<div class="plist"><span class="sub">Todavía no hay proveedores para este servicio.</span></div>`;
+  return `<div class="plist">${ps.map(p=>`<div class="pitem" data-pid="${esc(p.id)}"><div><b>${esc(p.nombre)}</b>${p.origen==="claude"?' <span class="pill claude">Claude</span>':""}<div class="sub">${esc([p.telefono,p.whatsapp&&p.whatsapp!==p.telefono?"WA "+p.whatsapp:"",p.zonas].filter(Boolean).join(" · "))}</div></div><span class="pill">${esc(p.estado||"")}</span></div>`).join("")}</div>`;
 }
 $("#cQ").oninput=rCatalogo;$("#cOff").onchange=rCatalogo;
 let sEdit=null,cEdit=null;
@@ -615,7 +626,7 @@ $("#fCat").onsubmit=async e=>{e.preventDefault();const f=$("#fCat"),d={nombre:f.
   const r=cEdit?await sb.from("pv_categorias").update(d).eq("id",cEdit):await sb.from("pv_categorias").insert(d);
   if(r.error){$("#cErr").textContent=r.error.code==="23505"?"Ya existe esa categoría.":"No se pudo guardar: "+r.error.message;return}$("#dlgCat").close();await cargar();render()};
 $("#ccCancel").onclick=()=>$("#dlgCat").close();
-$("#vCatalogo").onclick=e=>{const c=e.target.closest("[data-cat]");if(c){e.preventDefault();abrirCat(c.dataset.cat);return}const s=e.target.closest("[data-sv]");if(s)abrirServ(s.dataset.sv)};
+$("#vCatalogo").onclick=e=>{const l=e.target.closest("[data-lst]");if(l){e.stopPropagation();const id=l.dataset.lst;abiertos.has(id)?abiertos.delete(id):abiertos.add(id);rCatalogo();return}const pi=e.target.closest("[data-pid]");if(pi){abrirProv(pi.dataset.pid);return}const c=e.target.closest("[data-cat]");if(c){e.preventDefault();abrirCat(c.dataset.cat);return}const s=e.target.closest("[data-sv]");if(s)abrirServ(s.dataset.sv)};
 $("#cAddServ").onclick=()=>abrirServ(null);$("#cAddCat").onclick=()=>abrirCat(null);
 
 /* ---------- COTIZACIONES ---------- */
