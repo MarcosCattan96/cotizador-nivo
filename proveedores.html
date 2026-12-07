@@ -171,7 +171,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
       <input class="grow" id="qQ" type="search" placeholder="Buscar descripción, proveedor o residencial">
       <select id="qServ"><option value="">Todos los servicios</option></select>
       <select id="qProv"><option value="">Todos los proveedores</option></select>
-      <select id="qEst"><option value="">Todas</option><option value="vig">Vigentes</option><option value="venc">Vencidas</option><option value="vieja">Precio antiguo (+6 meses)</option></select>
+      <select id="qEst"><option value="">Todas</option><option value="vig">Vigentes</option><option value="venc">Vencidas</option><option value="vieja">Precio antiguo (+6 meses)</option><option value="rev">Por revisar</option></select>
       <button class="b sec" id="qCsv">Exportar CSV</button>
       <button class="b pri" id="qAdd">+ Registrar cotización</button>
     </div>
@@ -249,11 +249,25 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <!-- cotización de proveedor -->
 <dialog id="dlgCot"><form class="frm" id="fCot">
   <h2 id="qTtl" style="margin:0">Registrar cotización</h2>
+  <div class="panel" id="qRev" hidden style="margin:0;background:#efe7fb"><b>Llegó por correo y la registró Claude.</b> <span class="sub">Revisa que los datos estén bien.</span> <label class="chk" style="margin-top:4px"><input type="checkbox" name="revisado"> Ya la revisé</label></div>
   <div class="grid2">
     <label>Proveedor *<select name="proveedor_id" required></select></label>
     <label>Servicio *<select name="servicio_id" required></select></label>
     <label>Residencial<input name="residencial" list="dlRes"></label>
     <label>Fecha<input name="fecha" type="date"></label>
+  </div>
+  <div class="panel" id="qNuevo" hidden style="margin:0">
+    <b>Proveedor nuevo</b> <span class="sub">Se agrega solo al directorio.</span>
+    <div class="grid3" style="margin-top:6px">
+      <label>Nombre o empresa *<input name="np_nombre"></label>
+      <label>Teléfono / WhatsApp<input name="np_tel"></label>
+      <label>Correo<input name="np_correo" type="email"></label>
+    </div>
+  </div>
+  <div class="grid3">
+    <label>¿Quién la envió?<input name="enviado_por" placeholder="Nombre de la persona"></label>
+    <label>Su teléfono o correo<input name="contacto_envio"></label>
+    <label>¿Cómo llegó?<select name="canal"><option value="">—</option><option>WhatsApp</option><option>Correo</option><option>Llamada</option><option>En persona</option><option>Otro</option></select></label>
   </div>
   <label>Descripción exacta del trabajo<textarea name="descripcion" placeholder="Alcance, medidas, qué incluye y qué no"></textarea></label>
   <div class="grid3">
@@ -500,7 +514,7 @@ function rDirectorio(){
     return `<tr>${grp==="servicio"?"":`<td>${sid?esc(serv(sid)?.nombre):ss.slice(0,3).map(s=>esc(s.nombre)).join(", ")+(ss.length>3?` <span class="sub">+${ss.length-3}</span>`:"")||'<span class="sub">Sin servicios</span>'}</td>`}
       <td><b>${esc(p.nombre)}</b>${p.contacto?`<div class="sub">${esc(p.contacto)}</div>`:""}${origenHTML(p)}${riesgo?`<div><span class="pill bad">Falta documentación</span></div>`:""}${w?`<div class="why">${esc(w)}</div>`:""}</td>
       <td>${estrellas(rr.v)}</td><td class="num">${rr.n}</td>
-      <td class="num">${c?`${esc(money(c.total))}<div class="sub">${esc(unidadTxt(c))}${vencida(c)?' · <span style="color:var(--red)">vencida</span>':vieja(c)?" · antigua":""}</div>`:'<span class="sub">—</span>'}</td>
+      <td class="num">${c?`${esc(money(c.total))}<div class="sub">${D.cots.filter(x=>x.proveedor_id===p.id).length} cotiz. · ${esc(unidadTxt(c))}${vencida(c)?' · <span style="color:var(--red)">vencida</span>':vieja(c)?" · antigua":""}</div>`:'<span class="sub">—</span>'}</td>
       <td>${esc(p.tiempo_respuesta)||'<span class="sub">—</span>'}</td>
       <td>${c?.garantia_meses!=null?esc(c.garantia_meses)+" meses":esc(p.garantias)||'<span class="sub">—</span>'}</td>
       <td>${p.factura?'<span class="pill ok">Factura</span>':'<span class="pill">No</span>'}</td>
@@ -639,16 +653,19 @@ function pintarTot(){const f=$("#fCot"),c=calcCot(f);$("#qOtra").hidden=f.unidad
 $("#fCot").addEventListener("input",pintarTot);
 function servsParaProv(pid,sel){const f=$("#fCot");const mine=new Set(servsDe(pid).map(s=>s.id));const all=servOpts();
   f.servicio_id.innerHTML=`<option value="">Elige un servicio</option>`+(mine.size?`<optgroup label="Servicios de este proveedor">${all.filter(([v])=>mine.has(v)).map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("")}</optgroup><optgroup label="Otros servicios">`:"")+all.filter(([v])=>!mine.has(v)).map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("")+(mine.size?"</optgroup>":"");f.servicio_id.value=sel||""}
-const QF=["descripcion","unidad","unidad_otra","cantidad","precio_unitario","mano_obra","materiales","visita","traslados","otros","descuento","tiempo_dias","garantia_meses","garantia_nota","vigencia","condiciones_pago","residencial","fecha","pagado","notas"];
+const QF=["descripcion","unidad","unidad_otra","cantidad","precio_unitario","mano_obra","materiales","visita","traslados","otros","descuento","tiempo_dias","garantia_meses","garantia_nota","vigencia","condiciones_pago","residencial","fecha","pagado","notas","enviado_por","contacto_envio","canal"];
 function abrirCot(id,pre){
   const c=D.cots.find(x=>x.id===id)||pre||{},f=$("#fCot");qEdit=id||null;$("#qErr").textContent="";$("#qTtl").textContent=id?"Cotización":"Registrar cotización";
-  opciones(f.proveedor_id,D.provs.map(p=>[p.id,p.nombre]),c.proveedor_id,"Elige un proveedor");servsParaProv(c.proveedor_id,c.servicio_id);
+  opciones(f.proveedor_id,[["__nuevo","+ Proveedor nuevo (no está en el directorio)"],...D.provs.map(p=>[p.id,p.nombre])],c.proveedor_id,"Elige un proveedor");servsParaProv(c.proveedor_id,c.servicio_id);
+  $("#qNuevo").hidden=true;f.np_nombre.value=f.np_tel.value=f.np_correo.value="";$("#qRev").hidden=!c.revisar;f.revisado.checked=false;
   QF.forEach(k=>f[k].value=c[k]??(k==="unidad"?"Por proyecto":k==="cantidad"?1:k==="fecha"?HOY:""));
   if(id&&!c.precio_unitario&&c.precio_unitario!==0)f.precio_unitario.value="";
   f.incluye_materiales.checked=!!c.incluye_materiales;f.masiva.checked=id?+c.iva>0:true;
   $("#qDel").hidden=!id;$("#qNueva").hidden=!id;$("#qDel").textContent="Eliminar";delArmQ=false;pintarTot();$("#dlgCot").showModal();
 }
-$("#fCot").proveedor_id.onchange=e=>servsParaProv(e.target.value,$("#fCot").servicio_id.value);
+$("#fCot").proveedor_id.onchange=e=>{const f=$("#fCot"),v=e.target.value;$("#qNuevo").hidden=v!=="__nuevo";servsParaProv(v==="__nuevo"?"":v,f.servicio_id.value);
+  if(v==="__nuevo"){f.np_nombre.value=f.np_nombre.value||f.enviado_por.value;f.np_nombre.focus()}
+  else{const p=prov(v);if(p&&!f.contacto_envio.value)f.contacto_envio.value=p.whatsapp||p.telefono||p.correo||"";if(p&&!f.enviado_por.value&&p.contacto)f.enviado_por.value=p.contacto}};
 let delArmQ=false;
 $("#fCot").onsubmit=async e=>{e.preventDefault();const f=$("#fCot"),c=calcCot(f),d={};
   QF.forEach(k=>d[k]=f[k].value);["cantidad"].forEach(k=>d[k]=+d[k]||1);
@@ -656,6 +673,12 @@ $("#fCot").onsubmit=async e=>{e.preventDefault();const f=$("#fCot"),c=calcCot(f)
   d.vigencia=d.vigencia||null;d.fecha=d.fecha||HOY;d.proveedor_id=f.proveedor_id.value;d.servicio_id=f.servicio_id.value||null;d.incluye_materiales=f.incluye_materiales.checked;
   d.subtotal=c.sub;d.iva=c.iva;d.total=c.total;d.actualizado=new Date().toISOString();
   if(!d.proveedor_id||!d.servicio_id){$("#qErr").textContent="Elige proveedor y servicio.";return}
+  if(f.revisado.checked)d.revisar=false;
+  if(d.proveedor_id==="__nuevo"){const nom=f.np_nombre.value.trim();if(!nom){$("#qErr").textContent="Escribe el nombre del proveedor nuevo.";return}
+    const ya=D.provs.find(p=>p.nombre.trim().toLowerCase()===nom.toLowerCase());
+    if(ya)d.proveedor_id=ya.id;else{const tel=f.np_tel.value.trim(),np={nombre:nom,telefono:tel,whatsapp:tel,correo:f.np_correo.value.trim(),contacto:d.enviado_por,estado:"Nuevo, sin evaluar",tipo:"Proveedor externo",observaciones:"Agregado al registrar una cotización ("+(d.canal||"sin canal")+", "+d.fecha+")."};
+      const x=await sb.from("pv_proveedores").insert(np).select("id").single();if(x.error){$("#qErr").textContent="No se pudo crear el proveedor: "+x.error.message;return}d.proveedor_id=x.data.id}
+    if(!d.contacto_envio)d.contacto_envio=f.np_tel.value.trim()||f.np_correo.value.trim()}
   const r=qEdit?await sb.from("pv_cotizaciones").update(d).eq("id",qEdit):await sb.from("pv_cotizaciones").insert(d);
   if(r.error){$("#qErr").textContent="No se pudo guardar: "+r.error.message;return}
   if(!D.links.some(l=>l.proveedor_id===d.proveedor_id&&l.servicio_id===d.servicio_id))await sb.from("pv_proveedor_servicios").insert({proveedor_id:d.proveedor_id,servicio_id:d.servicio_id});
@@ -670,12 +693,12 @@ function rCotizaciones(){
   opciones($("#qServ"),servOpts(false).filter(([v])=>D.cots.some(c=>c.servicio_id===v)),$("#qServ").value,"Todos los servicios");
   opciones($("#qProv"),D.provs.filter(p=>D.cots.some(c=>c.proveedor_id===p.id)).map(p=>[p.id,p.nombre]),$("#qProv").value,"Todos los proveedores");
   const q=$("#qQ").value.trim().toLowerCase(),fs=$("#qServ").value,fp=$("#qProv").value,fe=$("#qEst").value;
-  const cs=D.cots.filter(c=>(!fs||c.servicio_id===fs)&&(!fp||c.proveedor_id===fp)&&(!fe||(fe==="vig"?!vencida(c):fe==="venc"?vencida(c):vieja(c)))&&(!q||(c.descripcion+" "+c.residencial+" "+(prov(c.proveedor_id)?.nombre||"")).toLowerCase().includes(q))).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  const cs=D.cots.filter(c=>(!fs||c.servicio_id===fs)&&(!fp||c.proveedor_id===fp)&&(!fe||(fe==="rev"?c.revisar:fe==="vig"?!vencida(c):fe==="venc"?vencida(c):vieja(c)))&&(!q||(c.descripcion+" "+c.residencial+" "+(prov(c.proveedor_id)?.nombre||"")).toLowerCase().includes(q))).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
   if(!D.cots.length){$("#vCotizaciones").innerHTML=`<div class="empty">Aún no hay cotizaciones de proveedores.<br>Cada precio queda guardado en el historial: nunca se reemplaza.</div>`;return}
   let hist="";
   if(fs&&fp){const units=[...new Set(cs.map(unidadTxt))];hist=units.map(u=>{const s=statsPrecio(fp,fs,u);return s?`<div class="panel"><h2>Historial de precios · ${esc(u)}</h2><div class="kpis" style="margin:0"><div class="kpi"><b style="font-size:20px">${esc(money(s.ult))}</b>Último (${esc(fmt(s.fecha))})</div><div class="kpi"><b style="font-size:20px">${esc(money(s.prom))}</b>Promedio (${s.n})</div><div class="kpi"><b style="font-size:20px">${esc(money(s.min))}</b>Mínimo</div><div class="kpi"><b style="font-size:20px">${esc(money(s.max))}</b>Máximo</div>${s.var!=null?`<div class="kpi"><b style="font-size:20px">${s.var>0?"+":""}${s.var.toFixed(1)}%</b>Variación vs anterior</div>`:""}${s.dif!=null?`<div class="kpi"><b style="font-size:20px">${esc(money(s.dif))}</b>Pagado vs cotizado</div>`:""}</div><p class="sub">Solo compara cotizaciones de la misma unidad de cobro. Revisa que el alcance sea equivalente.</p></div>`:""}).join("")}
   else hist=`<p class="sub">Elige un servicio y un proveedor para ver su historial de precios (último, promedio, mínimo, máximo y variación).</p>`;
-  $("#vCotizaciones").innerHTML=hist+(cs.length?`<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Servicio</th><th>Trabajo</th><th>Unidad</th><th>Total</th><th>Tiempo</th><th>Garantía</th><th>Vigencia</th><th>Pagado</th><th></th></tr></thead><tbody>${cs.map(c=>`<tr><td>${esc(fmt(c.fecha))}${vieja(c)?'<div class="sub">antigua</div>':""}</td><td><b>${esc(prov(c.proveedor_id)?.nombre||"—")}</b></td><td>${esc(serv(c.servicio_id)?.nombre||"—")}</td><td>${esc(c.descripcion.slice(0,90))}${c.residencial?`<div class="sub">${esc(c.residencial)}</div>`:""}${c.incluye_materiales?'<div><span class="pill acc">Incluye materiales</span></div>':""}</td><td>${esc(c.cantidad)} · ${esc(unidadTxt(c))}</td><td class="num"><b>${esc(money(c.total))}</b></td><td>${c.tiempo_dias!=null?esc(c.tiempo_dias)+" días":"—"}</td><td>${c.garantia_meses!=null?esc(c.garantia_meses)+" meses":"—"}</td><td>${c.vigencia?`<span class="pill ${vencida(c)?"bad":"ok"}">${esc(fmt(c.vigencia))}</span>`:"—"}</td><td class="num">${c.pagado!=null?esc(money(c.pagado)):"—"}</td><td><div class="acts"><button data-cot="${esc(c.id)}">Abrir</button></div></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Nada con estos filtros.</div>`);
+  $("#vCotizaciones").innerHTML=hist+(cs.length?`<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Servicio</th><th>Trabajo</th><th>Unidad</th><th>Total</th><th>Tiempo</th><th>Garantía</th><th>Vigencia</th><th>Pagado</th><th></th></tr></thead><tbody>${cs.map(c=>`<tr><td>${esc(fmt(c.fecha))}${vieja(c)?'<div class="sub">antigua</div>':""}</td><td><b>${esc(prov(c.proveedor_id)?.nombre||"—")}</b>${c.enviado_por||c.contacto_envio?`<div class="sub">Envió: ${esc([c.enviado_por,c.contacto_envio].filter(Boolean).join(" · "))}</div>`:""}${c.canal?`<div class="sub">Por ${esc(c.canal)}</div>`:""}${c.revisar?'<div><span class="pill warn">Por revisar</span></div>':c.origen==="correo"?'<div><span class="pill claude">Llegó por correo</span></div>':""}</td><td>${esc(serv(c.servicio_id)?.nombre||"—")}</td><td>${esc(c.descripcion.slice(0,90))}${c.residencial?`<div class="sub">${esc(c.residencial)}</div>`:""}${c.incluye_materiales?'<div><span class="pill acc">Incluye materiales</span></div>':""}</td><td>${esc(c.cantidad)} · ${esc(unidadTxt(c))}</td><td class="num"><b>${esc(money(c.total))}</b></td><td>${c.tiempo_dias!=null?esc(c.tiempo_dias)+" días":"—"}</td><td>${c.garantia_meses!=null?esc(c.garantia_meses)+" meses":"—"}</td><td>${c.vigencia?`<span class="pill ${vencida(c)?"bad":"ok"}">${esc(fmt(c.vigencia))}</span>`:"—"}</td><td class="num">${c.pagado!=null?esc(money(c.pagado)):"—"}</td><td><div class="acts"><button data-cot="${esc(c.id)}">Abrir</button></div></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Nada con estos filtros.</div>`);
 }
 ["#qQ"].forEach(s=>$(s).addEventListener("input",rCotizaciones));["#qServ","#qProv","#qEst"].forEach(s=>$(s).addEventListener("change",rCotizaciones));
 $("#vCotizaciones").onclick=e=>{const b=e.target.closest("[data-cot]");if(b)abrirCot(b.dataset.cot)};
