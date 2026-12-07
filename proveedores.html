@@ -54,6 +54,7 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:5
 .kpi.warn b{color:var(--red)}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pill{font:600 12px Montserrat,sans-serif;padding:3px 9px;border-radius:99px;white-space:nowrap;display:inline-block;background:#eceff1;color:var(--ink)}
+.pill.claude{background:#efe7fb;color:#5b2ea6}
 .pill.ok{background:var(--grnbg);color:var(--grn)}.pill.warn{background:var(--orgbg);color:var(--org)}.pill.bad{background:var(--redbg);color:var(--red)}.pill.acc{background:var(--accs);color:var(--acc)}
 .e-Preferente{background:var(--acc);color:#fff}.e-Aprobado{background:var(--grnbg);color:var(--grn)}.e-En.evaluación,.e-En-evaluación{background:var(--accs);color:var(--acc)}
 .e-En-observación{background:var(--orgbg);color:var(--org)}.e-No-recomendado{background:var(--redbg);color:var(--red)}.e-Inactivo{background:#e5e5e5;color:#777}
@@ -138,6 +139,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
       <select id="dCat"><option value="">Todas las categorías</option></select>
       <select id="dServ"><option value="">Todos los servicios</option></select>
       <select id="dEstado"><option value="">Todos los estados</option></select>
+      <select id="dOrigen"><option value="">Origen: todos</option><option value="claude">Encontrados por Claude</option><option value="nivo">Agregados por NIVO</option></select>
       <select id="dFact"><option value="">Factura: todos</option><option value="si">Sí factura</option><option value="no">No factura</option></select>
       <select id="dCal"><option value="">Cualquier calificación</option><option value="4">4★ o más</option><option value="3">3★ o más</option><option value="sin">Sin evaluar</option></select>
       <label class="chk"><input type="checkbox" id="dEmerg"> Emergencias</label>
@@ -223,6 +225,8 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
     <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="chk"><input type="checkbox" name="factura"> Emite factura</label><label class="chk"><input type="checkbox" name="emergencias"> Atiende emergencias</label></div>
     <label>Documentación y certificaciones<textarea name="documentacion" placeholder="Ej. DC-3 trabajos en altura, póliza de responsabilidad civil, registro STPS…"></textarea></label>
     <label>Observaciones internas<textarea name="observaciones"></textarea></label>
+    <label>Dónde se encontró<input name="fuente" placeholder="Link o referencia (ej. recomendación de alguien)"></label>
+    <div id="pOrigen"></div>
   </div>
   <div data-pp="servicios" hidden>
     <input id="pSvQ" type="search" placeholder="Buscar servicio…" style="margin-bottom:6px">
@@ -392,6 +396,8 @@ const cotsDe=(pid,sid)=>D.cots.filter(c=>c.proveedor_id===pid&&(!sid||c.servicio
 const ultCot=(pid,sid)=>cotsDe(pid,sid)[0];
 const vencida=c=>c.vigencia&&c.vigencia<HOY;
 const vieja=c=>c.fecha&&dias(c.fecha,HOY)>180;
+const fuenteLink=p=>/^https:\/\//.test(p.fuente||"")?`<a href="${esc(p.fuente)}" target="_blank" rel="noopener">${esc(p.fuente.replace(/^https:\/\/(www\.)?/,"").split("/")[0])}</a>`:esc(p.fuente||"");
+const origenHTML=p=>p.origen==="claude"?`<div><span class="pill claude">Encontrado por Claude</span>${p.fuente?` <span class="sub">· ${fuenteLink(p)}</span>`:""}</div>`:"";
 const tel=p=>(p.whatsapp||p.telefono||"").replace(/\D/g,"");
 function contactos(p){const t=(p.telefono||"").replace(/\D/g,""),w=tel(p),wa=w.length===10?"52"+w:w;
   return [t?`<a href="tel:${esc(t)}" title="${esc(p.telefono)}">Llamar</a>`:"",w?`<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:"",p.correo?`<a href="mailto:${esc(p.correo)}" title="${esc(p.correo)}">Correo</a>`:""].join("")}
@@ -421,6 +427,7 @@ function rResumen(){
     <div class="kpi"><b>${D.provs.length}</b>Proveedores registrados</div>
     <div class="kpi"><b>${activos().length}</b>Activos</div>
     <div class="kpi"><b>${D.provs.filter(p=>p.estado==="Preferente").length}</b>Preferentes</div>
+    <div class="kpi"><b>${D.provs.filter(p=>p.origen==="claude").length}</b>Encontrados por Claude</div>
     <div class="kpi${sinEval.length?" warn":""}"><b>${sinEval.length}</b>Pendientes de evaluar</div>
     <div class="kpi${sin.length?" warn":""}"><b>${sin.length}</b>Servicios sin proveedor</div>
     <div class="kpi${uno.length?" warn":""}"><b>${uno.length}</b>Servicios con un solo proveedor</div>
@@ -467,7 +474,7 @@ function porQue(p,lista,sid){
 }
 function rDirectorio(){
   llenarFiltros();
-  const q=$("#dQ").value.trim().toLowerCase(),fc=$("#dCat").value,fs=$("#dServ").value,fe=$("#dEstado").value,ff=$("#dFact").value,fr=$("#dCal").value,fz=$("#dZona").value.trim().toLowerCase(),fp=+$("#dPmax").value||0,em=$("#dEmerg").checked,grp=$("#dGrupo").value,ord=$("#dOrden").value;
+  const q=$("#dQ").value.trim().toLowerCase(),fc=$("#dCat").value,fs=$("#dServ").value,fe=$("#dEstado").value,ff=$("#dFact").value,fo=$("#dOrigen").value,fr=$("#dCal").value,fz=$("#dZona").value.trim().toLowerCase(),fp=+$("#dPmax").value||0,em=$("#dEmerg").checked,grp=$("#dGrupo").value,ord=$("#dOrden").value;
   let ps=D.provs.filter(p=>{
     const ss=servsDe(p.id);
     if(q&&!(p.nombre+" "+p.razon_social+" "+p.contacto+" "+p.especialidades+" "+p.zonas+" "+ss.map(s=>s.nombre).join(" ")).toLowerCase().includes(q))return false;
@@ -475,6 +482,7 @@ function rDirectorio(){
     if(fc&&!ss.some(s=>s.categoria_id===fc))return false;
     if(fe&&p.estado!==fe)return false;
     if(ff&&(ff==="si")!==!!p.factura)return false;
+    if(fo&&(fo==="claude")!==(p.origen==="claude"))return false;
     if(em&&!p.emergencias)return false;
     if(fz&&!p.zonas.toLowerCase().includes(fz))return false;
     const r=rating(p.id,fs||null);
@@ -486,7 +494,7 @@ function rDirectorio(){
   const fila=(p,sid,ctx)=>{const ss=servsDe(p.id),m=metricas(p,sid),c=precioRef(p,sid)?.c,r=rating(p.id,sid);const rr=r.n?r:rating(p.id);
     const riesgo=ss.some(s=>s.riesgo)&&!p.documentacion.trim();const w=fs||grp==="servicio"?porQue(p,ctx,sid):"";
     return `<tr>${grp==="servicio"?"":`<td>${sid?esc(serv(sid)?.nombre):ss.slice(0,3).map(s=>esc(s.nombre)).join(", ")+(ss.length>3?` <span class="sub">+${ss.length-3}</span>`:"")||'<span class="sub">Sin servicios</span>'}</td>`}
-      <td><b>${esc(p.nombre)}</b>${p.contacto?`<div class="sub">${esc(p.contacto)}</div>`:""}${riesgo?`<div><span class="pill bad">Falta documentación</span></div>`:""}${w?`<div class="why">${esc(w)}</div>`:""}</td>
+      <td><b>${esc(p.nombre)}</b>${p.contacto?`<div class="sub">${esc(p.contacto)}</div>`:""}${origenHTML(p)}${riesgo?`<div><span class="pill bad">Falta documentación</span></div>`:""}${w?`<div class="why">${esc(w)}</div>`:""}</td>
       <td>${estrellas(rr.v)}</td><td class="num">${rr.n}</td>
       <td class="num">${c?`${esc(money(c.total))}<div class="sub">${esc(unidadTxt(c))}${vencida(c)?' · <span style="color:var(--red)">vencida</span>':vieja(c)?" · antigua":""}</div>`:'<span class="sub">—</span>'}</td>
       <td>${esc(p.tiempo_respuesta)||'<span class="sub">—</span>'}</td>
@@ -509,14 +517,14 @@ function rDirectorio(){
   $("#vDirectorio").innerHTML=`<p class="sub">${ps.length} proveedor${ps.length>1?"es":""}</p><div style="overflow-x:auto"><table class="stack">${head}<tbody>${body}</tbody></table></div>`;
 }
 ["#dQ","#dZona","#dPmax"].forEach(s=>$(s).addEventListener("input",rDirectorio));
-["#dCat","#dServ","#dEstado","#dFact","#dCal","#dEmerg","#dGrupo","#dOrden"].forEach(s=>$(s).addEventListener("change",rDirectorio));
+["#dCat","#dServ","#dEstado","#dOrigen","#dFact","#dCal","#dEmerg","#dGrupo","#dOrden"].forEach(s=>$(s).addEventListener("change",rDirectorio));
 $("#vDirectorio").onclick=e=>{const b=e.target.closest("[data-ficha]");if(b)abrirProv(b.dataset.ficha)};
 $("#dAdd").onclick=()=>abrirProv(null);
 
 /* ---------- FICHA ---------- */
 let pEdit=null,pSel=new Set();
 opciones($("#fProv").tipo,TIPOS.map(t=>[t,t]));opciones($("#fProv").estado,ESTADOS.map(t=>[t,t]));
-const PF=["nombre","razon_social","contacto","telefono","whatsapp","correo","web","direccion","zonas","especialidades","horario","tiempo_respuesta","capacidad","condiciones_pago","credito","garantias","documentacion","observaciones","tipo","estado"];
+const PF=["fuente","nombre","razon_social","contacto","telefono","whatsapp","correo","web","direccion","zonas","especialidades","horario","tiempo_respuesta","capacidad","condiciones_pago","credito","garantias","documentacion","observaciones","tipo","estado"];
 function pTab(t){$$("#pTabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===t));$$("[data-pp]").forEach(d=>d.hidden=d.dataset.pp!==t)}
 $("#pTabs").onclick=e=>{const b=e.target.closest("button");if(b)pTab(b.dataset.p)};
 function abrirProv(id,tabIni){
@@ -524,6 +532,7 @@ function abrirProv(id,tabIni){
   $("#pTtl").textContent=p?p.nombre:"Nuevo proveedor";
   PF.forEach(k=>f[k].value=p?.[k]??(k==="tipo"?TIPOS[0]:k==="estado"?ESTADOS[0]:""));
   f.factura.checked=!!p?.factura;f.emergencias.checked=!!p?.emergencias;
+  $("#pOrigen").innerHTML=p?.origen==="claude"?`<span class="pill claude">Encontrado por Claude en internet</span> <span class="sub">Datos tomados de la fuente; verifícalos antes de contratar.</span>${p.fuente?` <div class="acts" style="margin-top:4px"><a href="${esc(p.fuente)}" target="_blank" rel="noopener">Abrir fuente</a></div>`:""}`:"";
   pSel=new Set(p?servsDe(p.id).map(s=>s.id):[]);$("#pSvQ").value="";pintarSv();
   $("#pTabs [data-p=historial]").hidden=!p;$("#pDel").hidden=!p;$("#pDel").textContent="Eliminar";delArmP=false;
   if(p)pintarHist(p);pTab(tabIni||"datos");$("#dlgProv").showModal();
@@ -742,7 +751,7 @@ $("#vConfig").addEventListener("input",e=>{if(e.target.dataset.w){const t=[...$$
 $("#vConfig").addEventListener("click",async e=>{const id=e.target.id;
   if(id==="cfSave"){const p={};$$("[data-w]").forEach(i=>p[i.dataset.w]=Math.max(0,+i.value||0));const r=await sb.from("pv_config").update({pesos:p,meta:Math.max(1,+$("#cfMeta").value||3)}).eq("id",1);$("#cfMsg").textContent=r.error?"No se pudo guardar: "+r.error.message:"Guardado. Las calificaciones ya usan los nuevos pesos.";if(!r.error){await cargar()}}
   if(id==="xPlant")bajar("plantilla-proveedores.csv",csv([["nombre","razon_social","tipo","contacto","telefono","whatsapp","correo","web","direccion","zonas","especialidades","horario","emergencias (si/no)","tiempo_respuesta","factura (si/no)","condiciones_pago","credito","garantias","documentacion","observaciones","servicios (separados por ;)"],["Ejemplo Plomería SA","","Empresa especializada","Juan Pérez","5512345678","","juan@ejemplo.com","","","Polanco; Lomas","Fugas y drenajes","L-V 8-18","si","24 h","si","50% anticipo","","3 meses","","","Plomería general; Detección de fugas"]]));
-  if(id==="xDir")bajar("directorio-proveedores.csv",csv([["Proveedor","Razón social","Tipo","Estado","Contacto","Teléfono","WhatsApp","Correo","Web","Zonas","Servicios","Calificación","Evaluaciones","Factura","Emergencias","Tiempo de respuesta","Garantías","Condiciones de pago","Crédito","Documentación","Observaciones"],...D.provs.map(p=>{const r=rating(p.id);return[p.nombre,p.razon_social,p.tipo,p.estado,p.contacto,p.telefono,p.whatsapp,p.correo,p.web,p.zonas,servsDe(p.id).map(s=>s.nombre).join("; "),r.v!=null?r.v.toFixed(2):"Sin evaluar",r.n,p.factura?"Sí":"No",p.emergencias?"Sí":"No",p.tiempo_respuesta,p.garantias,p.condiciones_pago,p.credito,p.documentacion,p.observaciones]})]));
+  if(id==="xDir")bajar("directorio-proveedores.csv",csv([["Proveedor","Razón social","Tipo","Estado","Contacto","Teléfono","WhatsApp","Correo","Web","Zonas","Servicios","Calificación","Evaluaciones","Factura","Emergencias","Tiempo de respuesta","Garantías","Condiciones de pago","Crédito","Documentación","Observaciones","Origen","Fuente"],...D.provs.map(p=>{const r=rating(p.id);return[p.nombre,p.razon_social,p.tipo,p.estado,p.contacto,p.telefono,p.whatsapp,p.correo,p.web,p.zonas,servsDe(p.id).map(s=>s.nombre).join("; "),r.v!=null?r.v.toFixed(2):"Sin evaluar",r.n,p.factura?"Sí":"No",p.emergencias?"Sí":"No",p.tiempo_respuesta,p.garantias,p.condiciones_pago,p.credito,p.documentacion,p.observaciones,p.origen==="claude"?"Encontrado por Claude":"NIVO",p.fuente]})]));
   if(id==="xRes"){const u=URL.createObjectURL(new Blob([JSON.stringify({fecha:new Date().toISOString(),...D},null,1)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="respaldo-proveedores-"+HOY+".json";document.body.appendChild(a);a.click();a.remove()}
 });
 function parseCSV(t){const rows=[];let row=[],c="",q=false;t=t.replace(/^\ufeff/,"");const l1=t.split("\n")[0],sep=l1.split(";").length>l1.split(",").length?";":",";for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","||ch===";"&&false){row.push(c);c=""}else if(ch==="\n"){row.push(c);rows.push(row);row=[];c=""}else if(ch!=="\r")c+=ch}if(c||row.length){row.push(c);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
