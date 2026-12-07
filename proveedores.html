@@ -68,6 +68,18 @@ td.num{text-align:right;white-space:nowrap}
 .acts{display:flex;gap:4px;flex-wrap:wrap}
 .acts a,.acts button{font:600 12px Montserrat,sans-serif;padding:5px 8px;border-radius:8px;background:var(--accs);color:var(--acc);text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
 .why{font-size:12px;color:var(--grn);margin-top:2px}
+.pgrp{font-size:16px;margin:22px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:box-shadow .15s}
+.pcard:hover{box-shadow:0 6px 18px rgba(11,58,71,.10)}
+.pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pc-nom{font-weight:700;font-size:16px;line-height:1.25}
+.pc-tags{display:flex;gap:6px;flex-wrap:wrap}.pc-tags:empty{display:none}
+.pc-serv{margin-top:-4px}
+.pc-dat{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.pc-dat li{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start}
+.pc-src{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-act{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
 .alert{background:var(--orgbg);color:var(--org);border-radius:10px;padding:8px 12px;font-size:13px;margin:6px 0}
 .alert.bad{background:var(--redbg);color:var(--red)}
 .empty{text-align:center;color:var(--mute);padding:30px 10px;border:2px dashed var(--line);border-radius:14px}
@@ -509,30 +521,35 @@ function rDirectorio(){
     return true});
   if(!D.provs.length){$("#vDirectorio").innerHTML=`<div class="empty">Aún no hay proveedores.<br>Toca “+ Nuevo proveedor” para registrar el primero.</div>`;return}
   if(!ps.length){$("#vDirectorio").innerHTML=`<div class="empty">Ningún proveedor con estos filtros.</div>`;return}
-  const fila=(p,sid,ctx)=>{const ss=servsDe(p.id),m=metricas(p,sid),c=precioRef(p,sid)?.c,r=rating(p.id,sid);const rr=r.n?r:rating(p.id);
+  const corto=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n).replace(/[ ,;]+\S*$/,"")+"…":s};
+  const fila=(p,sid,ctx)=>{const ss=servsDe(p.id),c=precioRef(p,sid)?.c,r=rating(p.id,sid);const rr=r.n?r:rating(p.id);
     const riesgo=ss.some(s=>s.riesgo)&&!p.documentacion.trim();const w=fs||grp==="servicio"?porQue(p,ctx,sid):"";
-    return `<tr>${grp==="servicio"?"":`<td>${sid?esc(serv(sid)?.nombre):ss.slice(0,3).map(s=>esc(s.nombre)).join(", ")+(ss.length>3?` <span class="sub">+${ss.length-3}</span>`:"")||'<span class="sub">Sin servicios</span>'}</td>`}
-      <td><b>${esc(p.nombre)}</b>${p.contacto?`<div class="sub">${esc(p.contacto)}</div>`:""}${origenHTML(p)}${riesgo?`<div><span class="pill bad">Falta documentación</span></div>`:""}${w?`<div class="why">${esc(w)}</div>`:""}</td>
-      <td>${estrellas(rr.v)}</td><td class="num">${rr.n}</td>
-      <td class="num">${c?`${esc(money(c.total))}<div class="sub">${D.cots.filter(x=>x.proveedor_id===p.id).length} cotiz. · ${esc(unidadTxt(c))}${vencida(c)?' · <span style="color:var(--red)">vencida</span>':vieja(c)?" · antigua":""}</div>`:'<span class="sub">—</span>'}</td>
-      <td>${esc(p.tiempo_respuesta)||'<span class="sub">—</span>'}</td>
-      <td>${c?.garantia_meses!=null?esc(c.garantia_meses)+" meses":esc(p.garantias)||'<span class="sub">—</span>'}</td>
-      <td>${p.factura?'<span class="pill ok">Factura</span>':'<span class="pill">No</span>'}</td>
-      <td>${esc(p.zonas)||'<span class="sub">—</span>'}</td>
-      <td><span class="pill ${estCls(p.estado)}">${esc(p.estado)}</span></td>
-      <td><div class="acts">${contactos(p)}</div></td>
-      <td><div class="acts"><button data-ficha="${esc(p.id)}">Ver ficha</button></div></td></tr>`};
-  const head=`<thead><tr>${grp==="servicio"?"":"<th>Servicio</th>"}<th>Proveedor</th><th>Calificación</th><th>Eval.</th><th>Precio de ref.</th><th>Respuesta</th><th>Garantía</th><th>Facturación</th><th>Cobertura</th><th>Estado</th><th>Contactar</th><th></th></tr></thead>`;
+    const nc=D.cots.filter(x=>x.proveedor_id===p.id).length;
+    const datos=[
+      ["💲",c?`${esc(money(c.total))} <span class="sub">${esc(unidadTxt(c))}${vencida(c)?' · <span style="color:var(--red)">vencida</span>':""}</span>`:'<span class="sub">Sin cotización</span>'],
+      ["🛡️",c?.garantia_meses!=null?esc(c.garantia_meses)+" meses de garantía":p.garantias?esc(corto(p.garantias,40)):'<span class="sub">Garantía sin dato</span>'],
+      ["📍",p.zonas?`<span title="${esc(p.zonas)}">${esc(corto(p.zonas,60))}</span>`:'<span class="sub">Zona sin dato</span>'],
+      p.tiempo_respuesta?["⏱️",esc(p.tiempo_respuesta)]:null].filter(Boolean);
+    return `<div class="pcard">
+      <div class="pc-top"><div><div class="pc-nom">${esc(p.nombre)}</div>${p.contacto?`<div class="sub">${esc(p.contacto)}</div>`:""}</div><span class="pill ${estCls(p.estado)}">${esc(p.estado)}</span></div>
+      <div class="pc-tags">${p.origen==="claude"?`<span class="pill claude" title="Encontrado por Claude en internet">✨ Claude</span>`:""}${p.factura?'<span class="pill ok">Factura</span>':""}${p.emergencias?'<span class="pill warn">24 h / urgencias</span>':""}${riesgo?'<span class="pill bad">Falta documentación</span>':""}${nc?`<span class="pill acc">${nc} cotiz.</span>`:""}</div>
+      <div class="pc-rate">${estrellas(rr.v)}${rr.n?` <span class="sub">(${rr.n} eval.)</span>`:""}</div>${w&&!/aún sin evaluaciones/.test(w)?`<div class="why">${esc(w)}</div>`:""}
+      ${grp!=="servicio"?`<div class="sub pc-serv">${sid?esc(serv(sid)?.nombre):esc(ss.slice(0,3).map(s=>s.nombre).join(" · "))+(ss.length>3?` +${ss.length-3}`:"")||"Sin servicios"}</div>`:""}
+      <ul class="pc-dat">${datos.map(([i,v])=>`<li><span>${i}</span><div>${v}</div></li>`).join("")}</ul>
+      ${p.origen==="claude"&&p.fuente?`<div class="sub pc-src">Fuente: ${fuenteLink(p)}</div>`:""}
+      <div class="pc-act"><div class="acts">${contactos(p)}</div><button class="b sec sm" data-ficha="${esc(p.id)}">Ver ficha</button></div>
+    </div>`};
+  const gh=(txt)=>`<h3 class="pgrp">${txt}</h3>`;
   let body="";
   if(grp==="servicio"){
     const sids=fs?[fs]:[...new Set(ps.flatMap(p=>servsDe(p.id).filter(s=>!fc||s.categoria_id===fc).map(s=>s.id)))];
     const ord2=sids.map(serv).filter(Boolean).sort((a,b)=>(cat(a.categoria_id)?.orden-cat(b.categoria_id)?.orden)||a.orden-b.orden);
-    body=ord2.map(s=>{const lista=ordenar(ps.filter(p=>servsDe(p.id).some(x=>x.id===s.id)),ord,s.id);return `<tr class="grp"><td colspan="${grp==='servicio'?11:12}">${esc(s.nombre)} · ${lista.length} proveedor${lista.length>1?"es":""}${s.riesgo?' <span class="pill bad">Implica riesgo</span>':""}</td></tr>`+lista.map(p=>fila(p,s.id,lista)).join("")}).join("");
-    const sinServ=ps.filter(p=>!servsDe(p.id).length);if(sinServ.length&&!fs&&!fc)body+=`<tr class="grp"><td colspan="${grp==='servicio'?11:12}">Sin servicios asignados</td></tr>`+sinServ.map(p=>fila(p,null,sinServ)).join("");
+    body=ord2.map(s=>{const lista=ordenar(ps.filter(p=>servsDe(p.id).some(x=>x.id===s.id)),ord,s.id);return gh(`${esc(s.nombre)} <span class="sub">${lista.length} proveedor${lista.length>1?"es":""}</span>${s.riesgo?' <span class="pill bad">riesgo</span>':""}`)+`<div class="pgrid">${lista.map(p=>fila(p,s.id,lista)).join("")}</div>`}).join("");
+    const sinServ=ps.filter(p=>!servsDe(p.id).length);if(sinServ.length&&!fs&&!fc)body+=gh("Sin servicios asignados")+`<div class="pgrid">${sinServ.map(p=>fila(p,null,sinServ)).join("")}</div>`;
   }else if(grp==="categoria"){
-    body=D.cats.slice().sort((a,b)=>a.orden-b.orden).filter(c=>!fc||c.id===fc).map(c=>{const lista=ordenar(ps.filter(p=>servsDe(p.id).some(s=>s.categoria_id===c.id)),ord,null);return lista.length?`<tr class="grp"><td colspan="${grp==='servicio'?11:12}">${esc(c.nombre)} · ${lista.length}</td></tr>`+lista.map(p=>fila(p,null,lista)).join(""):""}).join("");
-  }else{const lista=ordenar(ps,ord,fs||null);body=lista.map(p=>fila(p,fs||null,lista)).join("")}
-  $("#vDirectorio").innerHTML=`<p class="sub">${ps.length} proveedor${ps.length>1?"es":""}</p><div style="overflow-x:auto"><table class="stack">${head}<tbody>${body}</tbody></table></div>`;
+    body=D.cats.slice().sort((a,b)=>a.orden-b.orden).filter(c=>!fc||c.id===fc).map(c=>{const lista=ordenar(ps.filter(p=>servsDe(p.id).some(s=>s.categoria_id===c.id)),ord,null);return lista.length?gh(`${esc(c.nombre)} <span class="sub">${lista.length}</span>`)+`<div class="pgrid">${lista.map(p=>fila(p,null,lista)).join("")}</div>`:""}).join("");
+  }else{const lista=ordenar(ps,ord,fs||null);body=`<div class="pgrid">${lista.map(p=>fila(p,fs||null,lista)).join("")}</div>`}
+  $("#vDirectorio").innerHTML=`<p class="sub">${ps.length} proveedor${ps.length>1?"es":""}</p>${body}`;
 }
 ["#dQ","#dZona","#dPmax"].forEach(s=>$(s).addEventListener("input",rDirectorio));
 ["#dCat","#dServ","#dEstado","#dOrigen","#dFact","#dCal","#dEmerg","#dGrupo","#dOrden"].forEach(s=>$(s).addEventListener("change",rDirectorio));
