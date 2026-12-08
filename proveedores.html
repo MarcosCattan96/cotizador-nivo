@@ -795,7 +795,7 @@ function rConfig(){
   <div class="btns" style="justify-content:flex-start"><button class="b pri" id="cfSave">Guardar configuración</button><span class="sub" id="cfMsg"></span></div>
   <div class="panel" style="margin-top:14px"><h2>Importar y exportar</h2>
     <p class="sub">La plantilla trae una fila por proveedor. En “servicios” escribe los nombres exactos del catálogo separados por punto y coma.</p>
-    <div class="btns" style="justify-content:flex-start"><button class="b sec" id="xPlant">Descargar plantilla</button><button class="b sec" id="xDir">Exportar directorio (CSV)</button><button class="b sec" id="xRes">Respaldo completo (JSON)</button><label class="b sec" style="display:inline-flex;align-items:center;cursor:pointer">Importar CSV<input type="file" id="xImp" accept=".csv,text/csv" hidden></label></div>
+    <div class="btns" style="justify-content:flex-start"><button class="b sec" id="xPlant">Descargar plantilla</button><button class="b sec" id="xDir">Exportar directorio (CSV)</button><button class="b sec" id="xRes">Respaldo completo (JSON)</button><label class="b sec" style="display:inline-flex;align-items:center;cursor:pointer">Importar proveedores (CSV)<input type="file" id="xImp" accept=".csv,text/csv" hidden></label></div>
     <p class="sub" id="xMsg"></p></div>`;
 }
 $("#vConfig").addEventListener("input",e=>{if(e.target.dataset.w){const t=[...$$("[data-w]")].reduce((s,i)=>s+(+i.value||0),0);$("#wTot").textContent="Suma: "+t+"%"+(t!==100?" · se normaliza al calcular":"")}});
@@ -810,12 +810,14 @@ $("#vConfig").addEventListener("change",async e=>{if(e.target.id!=="xImp"||!e.ta
   const rows=parseCSV(await e.target.files[0].text());e.target.value="";if(rows.length<2){$("#xMsg").textContent="El archivo no tiene filas.";return}
   const H=rows[0].map(h=>h.trim().toLowerCase().split(" ")[0]);const g=(r,k)=>(r[H.indexOf(k)]||"").trim();
   const porNombre=new Map(D.servs.map(s=>[s.nombre.toLowerCase(),s.id]));let ok=0,sinServ=[];
-  for(const r of rows.slice(1)){const nombre=g(r,"nombre");if(!nombre||nombre.startsWith("Ejemplo"))continue;
-    const d={nombre,razon_social:g(r,"razon_social"),tipo:TIPOS.includes(g(r,"tipo"))?g(r,"tipo"):TIPOS[0],contacto:g(r,"contacto"),telefono:g(r,"telefono"),whatsapp:g(r,"whatsapp"),correo:g(r,"correo"),web:g(r,"web"),direccion:g(r,"direccion"),zonas:g(r,"zonas"),especialidades:g(r,"especialidades"),horario:g(r,"horario"),emergencias:/^s/i.test(g(r,"emergencias")),tiempo_respuesta:g(r,"tiempo_respuesta"),factura:/^s/i.test(g(r,"factura")),condiciones_pago:g(r,"condiciones_pago"),credito:g(r,"credito"),garantias:g(r,"garantias"),documentacion:g(r,"documentacion"),observaciones:g(r,"observaciones")};
+  const ya=new Set(D.provs.map(p=>p.nombre.trim().toLowerCase()));let rep=0,n=0;const tot=rows.length-1;
+  for(const r of rows.slice(1)){const nombre=g(r,"nombre");n++;if(!nombre||nombre.startsWith("Ejemplo"))continue;
+    if(ya.has(nombre.toLowerCase())){rep++;continue}ya.add(nombre.toLowerCase());if(n%10===0)$("#xMsg").textContent=`Importando… ${n} de ${tot}`;
+    const d={nombre,razon_social:g(r,"razon_social"),tipo:TIPOS.includes(g(r,"tipo"))?g(r,"tipo"):TIPOS[0],contacto:g(r,"contacto"),telefono:g(r,"telefono"),whatsapp:g(r,"whatsapp"),correo:g(r,"correo"),web:g(r,"web"),direccion:g(r,"direccion"),zonas:g(r,"zonas"),especialidades:g(r,"especialidades"),horario:g(r,"horario"),emergencias:/^s/i.test(g(r,"emergencias")),tiempo_respuesta:g(r,"tiempo_respuesta"),factura:/^s/i.test(g(r,"factura")),condiciones_pago:g(r,"condiciones_pago"),credito:g(r,"credito"),garantias:g(r,"garantias"),documentacion:g(r,"documentacion"),observaciones:g(r,"observaciones"),fuente:g(r,"fuente"),origen:g(r,"origen")==="claude"?"claude":"",estado:g(r,"estado")||"Nuevo, sin evaluar"};
     const x=await sb.from("pv_proveedores").insert(d).select("id").single();if(x.error)continue;ok++;
     const sv=g(r,"servicios").split(";").map(s=>s.trim()).filter(Boolean);const ids=[];sv.forEach(s=>{const id=porNombre.get(s.toLowerCase());id?ids.push(id):sinServ.push(s)});
     if(ids.length)await sb.from("pv_proveedor_servicios").insert([...new Set(ids)].map(s=>({proveedor_id:x.data.id,servicio_id:s})))}
-  $("#xMsg").textContent=`Importados ${ok} proveedores.`+(sinServ.length?` No encontré estos servicios en el catálogo: ${[...new Set(sinServ)].join(", ")}.`:"");await cargar();
+  $("#xMsg").textContent=`Importados ${ok} proveedores.`+(rep?` ${rep} ya estaban y no se repitieron.`:"")+(sinServ.length?` No encontré estos servicios en el catálogo: ${[...new Set(sinServ)].join(", ")}.`:"");await cargar();
 });
 
 iniciar();
