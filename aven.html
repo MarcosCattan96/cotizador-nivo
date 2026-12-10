@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVEN · Cotizador</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f3ea;--card:#fff;--ink:#2f3133;--mute:#686a6c;--line:#ddd6c8;--acc:#1f3d2b;--accs:#e4ece3;--stone:#cfc8bb;--red:#b42318;--redbg:#fdecea;--org:#a15c07;--orgbg:#fff4e0;--grn:#14532d;--grnbg:#e3f4e8}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:14px max(4vw,14px) 130px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.topnav{display:flex;gap:6px;flex-wrap:wrap}.topnav a{text-decoration:none;color:var(--mute);font:600 14px Montserrat,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}.topnav a.on{background:var(--acc);color:#fff;box-shadow:none}
+.link{background:none;border:0;color:var(--mute);font:600 13px Montserrat,sans-serif;cursor:pointer;padding:8px;text-decoration:underline}
+.brand{display:flex;align-items:center;gap:14px;margin:6px 0 12px}.brand img{height:46px;width:auto}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:0}
+h2{font-size:17px;margin:0 0 10px;color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:0;border-radius:99px;padding:8px 14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 13px Montserrat,sans-serif;cursor:pointer;min-height:40px}
+.chip.on{background:var(--acc);color:#fff}
+input,select,textarea{font:15px Montserrat,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--acc);padding:0;flex:none}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);font-size:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.panel{background:var(--card);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:12px}
+.sub{color:var(--mute);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.price{background:var(--card);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.price.main{background:var(--acc);color:#fff;box-shadow:none}.price.main .sub{color:#d9e4d8}
+.price .v{font-size:clamp(24px,4vw,32px);font-weight:700;line-height:1.1;white-space:nowrap}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.line b{white-space:nowrap}.line.t{font-weight:700;border-bottom:2px solid var(--ink)}
+.warn{background:var(--redbg);color:var(--red);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
+.info{background:var(--orgbg);color:var(--org);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
+.ok{background:var(--grnbg);color:var(--grn);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.staff{display:grid;grid-template-columns:minmax(0,1.6fr) 110px 120px 34px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.staff .pr{text-align:right;font-weight:600;white-space:nowrap}
+.x{border:0;background:none;color:var(--red);font-size:20px;cursor:pointer;padding:0}
+.amen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.amen label{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:6px 6px 6px 10px;color:var(--ink);font-weight:500}
+.amen input{width:64px;padding:6px;text-align:center}
+.amen small{color:var(--mute);font-size:11px}
+details.ind summary{cursor:pointer;font-weight:700;color:var(--acc);padding:2px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.totbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgb(0 0 0/.08);padding:10px max(4vw,14px);display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:5}
+.totbar .t{font-size:22px;font-weight:700;color:var(--acc);white-space:nowrap}.totbar small{display:block;color:var(--mute);font-size:12px}
+.b{border:0;border-radius:10px;padding:10px 16px;font:700 14px Montserrat,sans-serif;cursor:pointer;min-height:44px}
+.b.pri{background:var(--acc);color:#fff}.b.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.b.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.err{color:var(--red);font-size:14px;min-height:1em}
+.qrow{display:grid;grid-template-columns:110px minmax(0,1fr) 130px auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.qrow .m{font-weight:700;text-align:right;white-space:nowrap}
+dialog{border:0;border-radius:18px;padding:0;width:min(820px,96vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.frm{padding:18px;display:grid;gap:10px}
+/* ---------- propuesta ---------- */
+.prop{background:#fbf9f4;color:#2f3133;padding:30px 34px;font-size:11.5px;line-height:1.45;border-radius:10px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #1f3d2b;padding-bottom:10px}
+.ph img{height:46px;width:auto}
+.ph .f{text-align:right;font-size:10.5px;color:#686a6c;letter-spacing:.04em}
+.ptit{font-size:20px;font-weight:700;margin:12px 0 0;color:#1f3d2b}
+.pmeta{color:#686a6c;margin:2px 0 8px}
+.pgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+.prop h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#1f3d2b;margin:12px 0 5px;border-bottom:1px solid #cfc8bb;padding-bottom:3px}
+.prop p{margin:4px 0}
+.prop ul{margin:2px 0;padding-left:15px}.prop li{margin:1px 0}
+.pfee{background:#1f3d2b;color:#fff;border-radius:8px;padding:12px 14px;margin:6px 0}
+.pfee .big{font-size:26px;font-weight:700;line-height:1.1}.pfee .sm{font-size:11px;color:#d9e4d8}
+.pl{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #e6e0d4}.pl b{white-space:nowrap}
+.pfoot{margin-top:14px;padding-top:8px;border-top:2px solid #1f3d2b;display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:#686a6c}
+.pfoot .lema{color:#1f3d2b;font-weight:700;letter-spacing:.06em}
+@media(max-width:700px){.g2,.g3,.g4,.hero,.cols,.pgrid{grid-template-columns:1fr}.staff{grid-template-columns:1fr 90px 34px}.staff .pr{grid-column:1/-1;text-align:left;color:var(--mute)}.qrow{grid-template-columns:1fr auto}.prop{padding:18px}}
+@media print{@page{size:letter;margin:12mm}body{background:#fff}body>*:not(#pdlg){display:none!important}#pdlg{position:static;width:auto;max-width:none;border:0;background:#fff}#pdlg .btns{display:none}.prop{padding:0;background:#fff;font-size:10.5px}dialog::backdrop{display:none}.pgrid{grid-template-columns:1.05fr 1fr!important}}
+</style>
+</head>
+<body>
+<dialog id="ldlg"><form id="fLogin" class="frm" style="min-width:min(360px,90vw)">
+  <img src="logo-aven.jpg" alt="AVEN" style="height:44px;width:auto;justify-self:center">
+  <h2 style="text-align:center;margin:0">Acceso</h2>
+  <label>Clave<input name="pin" type="password" autocomplete="current-password" required style="font-size:22px;letter-spacing:.3em;text-align:center"></label>
+  <button class="b pri">Entrar</button><div class="err" id="loginErr"></div>
+</form></dialog>
+
+<div class="wrap" id="app" hidden>
+  <div class="head"><nav class="topnav"><a href="https://pendientesnivo.vercel.app">Pendientes</a><a id="crmLink" href="#">CRM de ventas</a><a href="/admin">Cotizador Nivo</a><a class="on">Cotizador Aven</a><a href="/proveedores">Proveedores</a></nav><button class="link" id="logout">Salir</button></div>
+  <div class="brand"><img src="logo-aven.jpg" alt="AVEN"><h1>Cotizador de administración</h1></div>
+  <div class="bar"><button class="chip on" data-v="cotizar">Cotizar</button><button class="chip" data-v="guardadas">Cotizaciones guardadas</button><button class="chip" data-v="params">Parámetros</button></div>
+  <div class="ok" id="msg" hidden></div>
+
+  <!-- =================== COTIZAR =================== -->
+  <section id="vCotizar">
+    <div class="hero">
+      <div class="price main"><div class="sub">Precio ideal · sin IVA</div><div class="v" id="hIdeal">$0</div><div class="sub" id="hIdealS"></div></div>
+      <div class="price"><div class="sub">Precio competitivo</div><div class="v" id="hComp">$0</div><div class="sub" id="hCompS"></div></div>
+      <div class="price"><div class="sub">Precio mínimo</div><div class="v" id="hMin">$0</div><div class="sub">Margen mínimo y honorarios mínimos</div></div>
+    </div>
+    <div id="alerts"></div>
+
+    <div class="panel">
+      <h2>Condominio del CRM</h2>
+      <label>Vincular a<select id="fLink"></select></label>
+      <p class="note">Al guardar, la cotización queda en la ficha del CRM y pasa a “Cotización”. Si eliges “Nuevo”, se agrega al CRM como cliente de Aven.</p>
+    </div>
+
+    <div class="panel">
+      <h2>1 · Información del condominio</h2>
+      <div class="g2"><label>Nombre del condominio *<input id="f_nombre"></label><label>Dirección<input id="f_direccion"></label></div>
+      <div class="g4" style="margin-top:10px">
+        <label>Zona<select id="f_zona"></select></label>
+        <label>Ciudad<input id="f_ciudad" value="Ciudad de México"></label>
+        <label>Departamentos *<input id="f_deptos" type="number" min="1" inputmode="numeric"></label>
+        <label>Torres<input id="f_torres" type="number" min="1" value="1"></label>
+        <label>Pisos<input id="f_pisos" type="number" min="0"></label>
+        <label>Antigüedad (años)<input id="f_antig" type="number" min="0"></label>
+        <label>Estado de conservación<select id="f_estado"><option></option><option>Excelente</option><option>Bueno</option><option>Regular</option><option>Malo</option></select></label>
+        <label>m² de áreas comunes<input id="f_m2" type="number" min="0"></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2 · Presupuesto del condominio</h2>
+      <div class="g3">
+        <label>Cuota promedio mensual por depto<input id="f_cuota" type="number" min="0"></label>
+        <label>Presupuesto ordinario real (si se conoce)<input id="f_presReal" type="number" min="0"></label>
+        <label>Honorarios actuales de administración<input id="f_actual" type="number" min="0"></label>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px"><label class="chk"><input type="checkbox" id="f_actualIva"> Los honorarios actuales ya incluyen IVA</label></div>
+      <div class="g3" style="margin-top:10px">
+        <label>Presupuesto operativo sin administración (si se conoce y no hay honorarios actuales)<input id="f_presSin" type="number" min="0"></label>
+        <label>Morosidad aproximada (%)<input id="f_moros" type="number" min="0" max="100"></label>
+        <label>Cantidad de proveedores<input id="f_nprov" type="number" min="0"></label>
+      </div>
+      <p class="note">No incluyas cuotas extraordinarias, fondos de reserva, derramas ni recuperación de adeudos.</p>
+    </div>
+
+    <div class="panel">
+      <h2>3 · Modalidad y personal administrativo de AVEN</h2>
+      <label style="max-width:420px">Modalidad<select id="f_modalidad"></select></label>
+      <p class="note">Al cambiar la modalidad se propone un equipo. Ajusta el porcentaje de dedicación: un coordinador que atiende 5 edificios = 20%.</p>
+      <div id="staff" style="margin-top:8px"></div>
+      <button class="b sec sm" id="addStaff" type="button" style="margin-top:8px">+ Agregar puesto</button>
+    </div>
+
+    <div class="panel">
+      <h2>4 · Operación del inmueble</h2>
+      <div class="g3">
+        <label>Segmento residencial<select id="f_seg"></select></label>
+        <label>Nivel de exigencia<select id="f_exig"></select></label>
+        <label>Personal operativo a supervisar<input id="f_trab" type="number" min="0" value="0"></label>
+      </div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="f_supAplica" checked> Cobrar supervisión adicional por trabajador (no está contemplada en el costo del administrador)</label>
+      <h2 style="margin-top:14px">Amenidades e instalaciones</h2>
+      <div class="amen" id="amen"></div>
+    </div>
+
+    <div class="panel">
+      <h2>5 · Transporte y desplazamientos</h2>
+      <div class="g4">
+        <label>Km ida y vuelta<input id="f_km" type="number" min="0" value="0"></label>
+        <label>Horas de traslado por visita<input id="f_horas" type="number" min="0" step="0.25" value="0"></label>
+        <label>Casetas por visita<input id="f_casetas" type="number" min="0" value="0"></label>
+        <label>Estacionamiento por visita<input id="f_estac" type="number" min="0" value="0"></label>
+        <label>Visitas al mes<input id="f_visitas" type="number" min="0" value="4"></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>6 · Otros costos de AVEN (al mes, para este condominio)</h2>
+      <div class="g4">
+        <label>Apoyo administrativo y contable<input id="f_contable" type="number" min="0"></label>
+        <label>Horas de los socios al mes<input id="f_sociosH" type="number" min="0"></label>
+        <label>Sistemas y tecnología<input id="f_sistemas" type="number" min="0"></label>
+        <label>Gastos corporativos<input id="f_corp" type="number" min="0"></label>
+        <label>Seguros<input id="f_seguros" type="number" min="0"></label>
+        <label>Contingencias<input id="f_conting" type="number" min="0"></label>
+        <label>Otros gastos<input id="f_otros" type="number" min="0"></label>
+      </div>
+      <p class="note">Los valores iniciales salen de Parámetros. El tiempo de los socios se cuenta como costo aunque todavía no tengan sueldo.</p>
+    </div>
+
+    <div class="panel">
+      <h2>7 · Estrategia de precio</h2>
+      <div class="g4">
+        <label>Precio competitivo (sin IVA)<input id="f_comp" type="number" min="0" placeholder="= precio ideal"></label>
+        <label>Precio de la competencia<input id="f_compe" type="number" min="0"></label>
+        <label>Peso del método de costos (%)<input id="f_pesoA" type="number" min="0" max="100"></label>
+        <label>Otros cambios en gastos del condominio ($/mes)<input id="f_cambios" type="number" value="0"></label>
+      </div>
+      <h2 style="margin-top:14px">Cuota única de implementación</h2>
+      <div class="g4">
+        <label>Horas de trabajo<input id="f_implH" type="number" min="0" value="0"></label>
+        <label>Costo por hora<input id="f_implT" type="number" min="0"></label>
+        <label>Gastos iniciales<input id="f_implG" type="number" min="0" value="0"></label>
+        <label>¿Se cobra?<select id="f_implModo"><option value="no">No aplica</option><option value="cobrar">Se cobra</option><option value="bonificar">Se bonifica</option></select></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Resultados internos</h2>
+      <div id="ind"></div>
+    </div>
+
+    <div class="panel">
+      <h2>8 · Lo que verá el cliente en la propuesta</h2>
+      <label>Alcance de servicios</label>
+      <div id="alcance" class="cols" style="margin:6px 0 10px"></div>
+      <label>Personal operativo opcional (lo paga el condominio, sin margen de AVEN)</label>
+      <div class="g2" style="margin:6px 0 10px">
+        <label class="chk"><input type="checkbox" id="f_optMant"> Mantenimiento fijo · sueldo bruto <input id="f_optMantS" type="number" min="0" style="max-width:120px"></label>
+        <label class="chk"><input type="checkbox" id="f_optLimp"> Limpieza fija · sueldo bruto <input id="f_optLimpS" type="number" min="0" style="max-width:120px"></label>
+      </div>
+      <div class="g2">
+        <label>Condiciones comerciales<textarea id="f_cond"></textarea></label>
+        <label>Notas para el cliente (opcional)<textarea id="f_notas"></textarea></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== GUARDADAS =================== -->
+  <section id="vGuardadas" hidden>
+    <div class="panel"><input id="gQ" type="search" placeholder="Buscar condominio o folio"><div id="gList" style="margin-top:8px"></div></div>
+  </section>
+
+  <!-- =================== PARÁMETROS =================== -->
+  <section id="vParams" hidden>
+    <p class="note" style="margin:0 0 10px">Todos los valores son ajustables. Se guardan para todas las cotizaciones nuevas.</p>
+    <div id="pForm"></div>
+    <div class="btns" style="justify-content:flex-start"><button class="b pri" id="pSave">Guardar parámetros</button><button class="b sec" id="pReset">Volver a los valores iniciales</button><span class="sub" id="pMsg" style="align-self:center"></span></div>
+  </section>
+</div>
+
+<div class="totbar" id="totbar" hidden>
+  <div><small>Honorarios de la propuesta · sin IVA</small><span class="t" id="tbVal">$0</span><small id="tbSub"></small></div>
+  <div class="btns"><button class="b sec" id="bPrev">Ver propuesta</button><button class="b pri" id="bSave">Guardar cotización</button></div>
+</div>
+
+<dialog id="pdlg"><div style="padding:12px">
+  <div class="prop" id="prop"></div>
+  <div class="btns" style="margin-top:10px"><button class="b sec" id="pPrint">Descargar PDF</button><button class="b pri" id="pClose">Cerrar</button></div>
+</div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const {esc,money,fmt,cliente}=window.NV;
+const sb=cliente();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const m0=v=>(+v||0).toLocaleString("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0});
+const pct=v=>isFinite(v)?(v*100).toLocaleString("es-MX",{maximumFractionDigits:1})+"%":"—";
+
+/* ---------- parámetros iniciales (del documento AVEN PRO) ---------- */
+const DEF={
+  puestos:[
+    {k:"adm_jr",t:"Administrador junior",s:14000,tipo:"presencial"},
+    {k:"adm_int",t:"Administrador intermedio",s:18000,tipo:"presencial"},
+    {k:"adm_sr",t:"Administrador senior",s:22000,tipo:"presencial"},
+    {k:"adm_prem",t:"Administrador premium",s:25000,tipo:"presencial"},
+    {k:"coord",t:"Coordinador de operaciones",s:25000,tipo:"coord"},
+    {k:"aux",t:"Auxiliar administrativo",s:12000,tipo:"presencial"}],
+  operativos:{mant:16000,limp:13000},
+  carga:35,
+  segmentos:[["Residencial estándar",1],["Residencial premium",1.15],["Residencial de lujo",1.3],["Residencial exclusivo",1.5]],
+  exigencia:[["Atención ordinaria",1],["Atención personalizada",1.15],["Alta exigencia",1.3],["Concierge y disponibilidad ampliada",1.5]],
+  amenidades:[["Elevador",1],["Jardín",1],["Roof garden",1],["Gimnasio",2],["Salón de eventos",2],["Ludoteca",2],["Planta de emergencia",2],["Cancha deportiva",2],["Alberca",3],["Spa",3],["Sauna o vapor",3],["Sistema contra incendios",2],["Sistema hidráulico complejo",2],["Torre adicional",3],["Restaurante o cafetería",4],["Club residencial",5]],
+  punto:200,m2:0.4,trabajador:250,km:5,horaTraslado:250,depto:30,
+  margenObj:40,margenMin:25,margenAdmin:25,pesoA:50,base:8,minimo:8000,redondeo:500,iva:16,
+  otros:{contable:0,sociosH:0,sociosTarifa:0,sistemas:0,corp:0,seguros:0,conting:0,otros:0},
+  implTarifa:0,
+  zonas:["Bosques de las Lomas","Interlomas","Tecamachalco","Lomas de Chapultepec","Lomas Country Club","Santa Fe","Polanco","Huixquilucan","Cuernavaca","Otra"],
+  tabulador:[[10,[8000,12000],[18000,25000],[40000,50000]],[20,[10000,16000],[20000,30000],[42000,55000]],[40,[14000,22000],[25000,38000],[45000,65000]],[60,[18000,28000],[30000,45000],[50000,75000]],[80,[22000,32000],[35000,50000],[55000,85000]],[100,[28000,40000],[40000,60000],[65000,100000]],[150,[35000,50000],[50000,75000],[80000,125000]]],
+  alcance:["Administración integral","Control de ingresos y egresos","Cobranza de cuotas","Seguimiento de morosidad","Reportes financieros mensuales","Presupuestos","Supervisión de personal","Coordinación de proveedores","Atención a residentes","Coordinación con comités de vigilancia","Mantenimiento preventivo y correctivo","Supervisión de instalaciones y amenidades","Seguimiento de incidencias"],
+  proveedores:"Jardinería, fumigación, elevadores, cisternas, bombas, albercas, spa, gimnasios, seguridad, protección civil y servicios periódicos.",
+  condiciones:"Honorarios mensuales fijos, pagaderos por mes adelantado. Precios en pesos mexicanos más IVA. El personal operativo, proveedores, materiales y reparaciones son gastos del condominio y no forman parte de los honorarios. Vigencia de la propuesta: 30 días.",
+  contacto:{nombre:"",telefono:"",correo:"",web:""}
+};
+const MODAL=[
+  ["sin","Sin administrador fijo","Visitas programadas, administración centralizada y atención remota.",[["coord",20]]],
+  ["parcial","Presencia parcial","Administrador compartido entre diferentes condominios.",[["adm_int",50],["coord",20]]],
+  ["completo","Tiempo completo","Administrador exclusivo del inmueble.",[["adm_sr",100],["coord",20]]],
+  ["completo_aux","Tiempo completo con auxiliar administrativo","Administrador exclusivo del inmueble con auxiliar administrativo.",[["adm_sr",100],["aux",100],["coord",20]]],
+  ["multiples","Múltiples administradores","Equipo de administradores dedicado al inmueble.",[["adm_prem",100],["adm_sr",100],["coord",25]]],
+  ["personal","Estructura personalizada","Estructura administrativa diseñada para el inmueble.",[]]
+];
+const merge=(a,b)=>{if(Array.isArray(a)||typeof a!=="object"||a===null)return b===undefined?a:b;const o={...a};for(const k in b||{})o[k]=k in a?merge(a[k],b[k]):b[k];return o};
+let P=structuredClone(DEF),prospectos=[],guardadas=[],staff=[],linkId=null,amenQty={},alcanceSel=new Set(DEF.alcance);
+
+/* ---------- formulario ---------- */
+const F=id=>$("#f_"+id);
+const NUM=["deptos","torres","pisos","antig","m2","cuota","presReal","actual","presSin","moros","nprov","trab","km","horas","casetas","estac","visitas","contable","sociosH","sistemas","corp","seguros","conting","otros","comp","compe","pesoA","cambios","implH","implT","implG","optMantS","optLimpS"];
+const TXT=["nombre","direccion","zona","ciudad","estado","modalidad","seg","exig","implModo","cond","notas"];
+const CHK=["actualIva","supAplica","optMant","optLimp"];
+function opts(sel,arr,val){sel.innerHTML=arr.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");if(val!=null)sel.value=val}
+function armarSelects(){
+  opts(F("zona"),[["",""],...P.zonas.map(z=>[z,z])]);
+  opts(F("modalidad"),MODAL.map(m=>[m[0],m[1]]));
+  opts(F("seg"),P.segmentos.map(([t,f])=>[t,`${t} · ×${f}`]));
+  opts(F("exig"),P.exigencia.map(([t,f])=>[t,`${t} · ×${f}`]));
+  $("#amen").innerHTML=P.amenidades.map(([t,p])=>`<label>${esc(t)} <small>${p} pt</small><input type="number" min="0" data-am="${esc(t)}" value="${esc(amenQty[t]||"")}" placeholder="0"></label>`).join("");
+  $("#alcance").innerHTML=P.alcance.map(a=>`<label class="chk"><input type="checkbox" data-al="${esc(a)}"${alcanceSel.has(a)?" checked":""}> ${esc(a)}</label>`).join("");
+}
+function valoresIniciales(){
+  F("contable").value=P.otros.contable||"";F("sociosH").value=P.otros.sociosH||"";F("sistemas").value=P.otros.sistemas||"";F("corp").value=P.otros.corp||"";
+  F("seguros").value=P.otros.seguros||"";F("conting").value=P.otros.conting||"";F("otros").value=P.otros.otros||"";
+  F("pesoA").value=P.pesoA;F("implT").value=P.implTarifa||"";F("cond").value=P.condiciones;F("optMantS").value=P.operativos.mant;F("optLimpS").value=P.operativos.limp;
+}
+function puesto(k){return P.puestos.find(p=>p.k===k)}
+function proponerEquipo(){const m=MODAL.find(x=>x[0]===F("modalidad").value);if(!m||!m[3].length)return;staff=m[3].map(([k,d])=>({k,d,s:null}));pintarStaff()}
+function pintarStaff(){
+  $("#staff").innerHTML=staff.length?`<div class="staff sub" style="border:0"><span>Puesto</span><span>Dedicación %</span><span style="text-align:right">Costo al mes</span><span></span></div>`+staff.map((r,i)=>{const p=puesto(r.k)||P.puestos[0];
+    return `<div class="staff" data-i="${i}"><select data-sk="k">${P.puestos.map(x=>`<option value="${x.k}"${x.k===r.k?" selected":""}>${esc(x.t)}${x.tipo==="coord"?" (coordinación)":""}</option>`).join("")}</select>
+    <input type="number" min="0" max="100" data-sk="d" value="${esc(r.d)}"><span class="pr">${m0(costoPuesto(r))}</span><button class="x" type="button" data-del="${i}" title="Quitar">×</button></div>`}).join(""):`<p class="sub">Sin personal administrativo asignado.</p>`;
+}
+function costoPuesto(r){const p=puesto(r.k);if(!p)return 0;return p.s*(1+P.carga/100)*(n(r.d)/100)}
+$("#staff").addEventListener("input",e=>{const row=e.target.closest(".staff");if(!row)return;const r=staff[+row.dataset.i],k=e.target.dataset.sk;if(!k)return;r[k]=k==="d"?n(e.target.value):e.target.value;row.querySelector(".pr").textContent=m0(costoPuesto(r));calcUI()});
+$("#staff").addEventListener("click",e=>{const d=e.target.dataset.del;if(d==null)return;staff.splice(+d,1);pintarStaff();calcUI()});
+$("#addStaff").onclick=()=>{staff.push({k:"adm_int",d:100});pintarStaff();calcUI()};
+F("modalidad").addEventListener("change",()=>{proponerEquipo();calcUI()});
+$("#amen").addEventListener("input",e=>{const t=e.target.dataset.am;if(t){amenQty[t]=n(e.target.value);calcUI()}});
+$("#alcance").addEventListener("change",e=>{const a=e.target.dataset.al;if(a){e.target.checked?alcanceSel.add(a):alcanceSel.delete(a)}});
+$("#vCotizar").addEventListener("input",e=>{if(!e.target.closest("#staff,#amen,#alcance"))calcUI()});
+
+function leer(){const d={};NUM.forEach(k=>d[k]=F(k).value===""?null:n(F(k).value));TXT.forEach(k=>d[k]=F(k).value);CHK.forEach(k=>d[k]=F(k).checked);
+  d.staff=staff.map(r=>({k:r.k,d:n(r.d)}));d.amen={...amenQty};d.alcance=[...alcanceSel];return d}
+function poner(d){
+  NUM.forEach(k=>F(k).value=d[k]??"");TXT.forEach(k=>{if(d[k]!=null)F(k).value=d[k]});CHK.forEach(k=>F(k).checked=!!d[k]);
+  staff=(d.staff||[]).map(r=>({...r}));amenQty={...(d.amen||{})};alcanceSel=new Set(d.alcance||P.alcance);armarSelects();TXT.forEach(k=>{if(d[k]!=null)F(k).value=d[k]});pintarStaff();calcUI();
+}
+
+/* ---------- cálculo ---------- */
+const sube=(x,r)=>Math.ceil(x/r)*r;
+function calc(){
+  const d=leer(),deptos=n(d.deptos),iva=P.iva/100,r=P.redondeo||1;
+  const seg=(P.segmentos.find(s=>s[0]===d.seg)||P.segmentos[0])[1],exi=(P.exigencia.find(s=>s[0]===d.exig)||P.exigencia[0])[1];
+  // personal AVEN
+  let presencial=0,coord=0;
+  staff.forEach(s=>{const c=costoPuesto(s);(puesto(s.k)?.tipo==="coord")?coord+=c:presencial+=c});
+  const amenPts=P.amenidades.reduce((t,[a,p])=>t+n(amenQty[a])*p,0);
+  const c={
+    presencial,coord,
+    contable:n(d.contable),
+    socios:n(d.sociosH)*n(P.otros.sociosTarifa),
+    deptos:deptos*P.depto,
+    supervision:d.supAplica?n(d.trab)*P.trabajador:0,
+    amenidades:amenPts*P.punto,
+    m2:n(d.m2)*P.m2,
+    transporte:(n(d.km)*P.km+n(d.casetas)+n(d.estac)+n(d.horas)*P.horaTraslado)*n(d.visitas),
+    sistemas:n(d.sistemas),corp:n(d.corp),seguros:n(d.seguros),conting:n(d.conting),otros:n(d.otros)
+  };
+  const costo=Object.values(c).reduce((a,b)=>a+b,0);
+  const A=costo/(1-P.margenObj/100);
+  // presupuesto
+  const presOrd=n(d.presReal)||(deptos*n(d.cuota));
+  const actualIva=n(d.actual)?(d.actualIva?n(d.actual):n(d.actual)*(1+iva)):0;
+  let sinAdmin=null,fuenteB="";
+  if(n(d.actual)&&presOrd){sinAdmin=presOrd-actualIva;fuenteB="presupuesto ordinario menos administración actual con IVA"}
+  else if(n(d.presSin)){sinAdmin=n(d.presSin);fuenteB="presupuesto operativo sin administración capturado"}
+  const gestion=sinAdmin!=null?sinAdmin*(P.base/100)*seg*exi:null;
+  const adminCom=presencial/(1-P.margenAdmin/100);
+  const B=sinAdmin!=null?gestion+adminCom:null;
+  const wA=B==null?1:Math.min(1,Math.max(0,n(d.pesoA??P.pesoA)/100));
+  const hibrido=B==null?A:A*wA+B*(1-wA);
+  const minRent=costo/(1-P.margenMin/100);
+  const minAut=Math.max(minRent,P.minimo);
+  const ideal=sube(Math.max(hibrido,minAut),r);
+  const minimo=sube(minAut,r);
+  const comp=n(d.comp)||ideal;
+  const fee=comp;
+  const ut=fee-costo;
+  // tabulador
+  const row=deptos?P.tabulador.find(t=>deptos<=t[0]):null;
+  const col={sin:1,parcial:2}[d.modalidad]||3;
+  const rango=deptos>150||!deptos?null:row?row[col]:null;
+  // impacto cliente
+  const cuotaAct=n(d.cuota)||(presOrd&&deptos?presOrd/deptos:0);
+  const nuevoPres=sinAdmin!=null?sinAdmin+fee*(1+iva)+n(d.cambios):null;
+  const impl=(n(d.implH)*n(d.implT))+n(d.implG);
+  return {d,c,costo,A,B,gestion,adminCom,sinAdmin,fuenteB,wA,hibrido,minRent,minAut,ideal,minimo,comp,fee,ut,iva:fee*iva,total:fee*(1+iva),
+    margen:fee?ut/fee:0,porDepto:deptos?fee/deptos:0,presOrd,actualIva,pctTotal:presOrd?fee/presOrd:null,pctSin:sinAdmin?fee/sinAdmin:null,
+    rango,seg,exi,amenPts,cuotaAct,nuevoPres,nuevaCuota:nuevoPres!=null&&deptos?nuevoPres/deptos:null,impl,deptos};
+}
+function L(a,b,cls=""){return `<div class="line ${cls}"><span>${a}</span><b>${b}</b></div>`}
+function calcUI(){
+  const R=calc(),d=R.d;
+  $("#hIdeal").textContent=m0(R.ideal);$("#hIdealS").textContent=R.deptos?m0(R.ideal/R.deptos)+" por depto":"";
+  $("#hComp").textContent=m0(R.comp);$("#hCompS").textContent=n(d.comp)?"Capturado por ti":"Igual al ideal (puedes ajustarlo en el paso 7)";
+  $("#hMin").textContent=m0(R.minimo);
+  $("#tbVal").textContent=m0(R.fee);$("#tbSub").textContent=`IVA ${m0(R.iva)} · Total ${m0(R.total)} · Margen ${pct(R.margen)}`;
+  const al=[];
+  if(!R.deptos)al.push(["info","Captura el número de departamentos."]);
+  if(R.comp<R.minimo)al.push(["warn",`El precio competitivo está por debajo del mínimo (${m0(R.minimo)}). El margen queda en ${pct(R.margen)}.`]);
+  if(R.B==null)al.push(["info","No hay datos de presupuesto: se usa solo el método de costos. Captura cuota y honorarios actuales, o el presupuesto sin administración."]);
+  if(R.rango&&(R.fee<R.rango[0]||R.fee>R.rango[1]))al.push(["info",`El tabulador de referencia para este tamaño y modalidad es ${m0(R.rango[0])}–${m0(R.rango[1])}.`]);
+  if(R.deptos>150)al.push(["info","Más de 150 departamentos: el tabulador indica precio personalizado."]);
+  if(n(d.compe)&&R.fee>n(d.compe))al.push(["info",`Estás ${m0(R.fee-n(d.compe))} arriba de la competencia (${m0(n(d.compe))}). Es una referencia, no un límite.`]);
+  $("#alerts").innerHTML=al.map(([c,t])=>`<div class="${c}">${esc(t)}</div>`).join("");
+  const c=R.c;
+  $("#ind").innerHTML=`<div class="cols"><div>
+    <div class="sub" style="font-weight:700;margin-top:4px">Costo operativo mensual</div>
+    ${L("Personal administrativo presencial",m0(c.presencial))}${L("Coordinación (proporcional)",m0(c.coord))}${L("Apoyo administrativo y contable",m0(c.contable))}${L("Tiempo de los socios",m0(c.socios))}
+    ${L(`Carga por departamento (${R.deptos} × ${m0(P.depto)})`,m0(c.deptos))}${L("Supervisión de personal operativo",m0(c.supervision))}${L(`Amenidades (${R.amenPts} pt × ${m0(P.punto)})`,m0(c.amenidades))}
+    ${L("Áreas comunes (m²)",m0(c.m2))}${L("Transporte",m0(c.transporte))}${L("Sistemas, corporativos, seguros, contingencias y otros",m0(c.sistemas+c.corp+c.seguros+c.conting+c.otros))}
+    ${L("Costo operativo total",m0(R.costo),"t")}
+  </div><div>
+    <div class="sub" style="font-weight:700;margin-top:4px">Métodos de precio</div>
+    ${L(`Método A · costos + ${P.margenObj}% de margen`,m0(R.A))}
+    ${R.B!=null?L(`Honorarios de gestión (${P.base}% × ×${R.seg} × ×${R.exi})`,m0(R.gestion))+L("Personal presencial con margen de "+P.margenAdmin+"%",m0(R.adminCom))+L("Método B · presupuesto y valor comercial",m0(R.B)):L("Método B","Sin datos")}
+    ${L(`Precio híbrido (${Math.round(R.wA*100)}% A · ${Math.round((1-R.wA)*100)}% B)`,m0(R.hibrido))}
+    ${L("Precio mínimo rentable ("+P.margenMin+"% de margen)",m0(R.minRent))}${L("Precio ideal (redondeado)",m0(R.ideal),"t")}
+    <div class="sub" style="font-weight:700;margin-top:10px">Con el precio de la propuesta (${m0(R.fee)})</div>
+    ${L("IVA",m0(R.iva))}${L("Total facturado",m0(R.total))}${L("Utilidad operativa mensual",m0(R.ut))}${L("Utilidad operativa anual",m0(R.ut*12))}
+    ${L("Margen operativo",pct(R.margen))}${L("Honorarios por departamento",m0(R.porDepto))}
+    ${L("% sobre presupuesto total",R.pctTotal!=null?pct(R.pctTotal):"—")}${L("% sobre presupuesto sin administración",R.pctSin!=null?pct(R.pctSin):"—")}
+  </div></div>
+  <details class="ind" style="margin-top:12px"${R.sinAdmin!=null?" open":""}><summary>Impacto económico para el cliente</summary>
+  ${R.sinAdmin!=null?`<div class="cols"><div>${L("Presupuesto ordinario mensual",m0(R.presOrd))}${L("Administración anterior (con IVA)",m0(R.actualIva))}${L("Administración AVEN (con IVA)",m0(R.total))}
+    ${L("Diferencia mensual",(R.actualIva-R.total>=0?"Ahorro ":"Incremento ")+m0(Math.abs(R.actualIva-R.total)))}${L("Diferencia anual",m0(Math.abs(R.actualIva-R.total)*12))}</div>
+    <div>${L("Presupuesto sin administración",m0(R.sinAdmin))}${L("Nuevo presupuesto mensual",m0(R.nuevoPres))}${L("Cuota promedio actual",m0(R.cuotaAct))}${L("Nueva cuota promedio estimada",m0(R.nuevaCuota))}${L("Diferencia por departamento",m0((R.nuevaCuota||0)-R.cuotaAct))}</div></div>
+    <p class="note">Base: ${esc(R.fuenteB)}. Supone que los demás gastos no cambian, salvo lo capturado en “otros cambios”.</p>`:`<p class="sub">Captura cuota o presupuesto y los honorarios actuales para ver el impacto.</p>`}</details>
+  ${R.impl?`<p class="note">Cuota de implementación calculada: <b>${m0(R.impl)}</b> (${esc({no:"no aplica",cobrar:"se cobra",bonificar:"se bonifica"}[d.implModo])}).</p>`:""}`;
+}
+
+/* ---------- propuesta (sin costos internos) ---------- */
+function propuesta(q){
+  const d=q.datos,R=q.resultado,mod=MODAL.find(m=>m[0]===d.modalidad)||MODAL[0],ct=P.contacto,cg=1+P.carga/100;
+  const PL=(a,b)=>`<div class="pl"><span>${a}</span><b>${b}</b></div>`;
+  const opt=[d.optMant?["Personal de mantenimiento fijo",d.optMantS]:null,d.optLimp?["Personal de limpieza fijo",d.optLimpS]:null].filter(Boolean);
+  const impl=n(q.implementacion);
+  return `<div class="ph"><img src="logo-aven.jpg" alt="AVEN · Administración de condominios"><div class="f">PROPUESTA DE ADMINISTRACIÓN<br>Folio ${esc(q.folio||"Por asignar")}<br>${esc(fmt(q.fecha))}</div></div>
+  <div class="ptit">${esc(q.condominio||"Condominio")}</div>
+  <div class="pmeta">${[d.direccion,d.zona&&d.zona!=="Otra"?d.zona:"",d.deptos?d.deptos+" departamentos":"",n(d.torres)>1?d.torres+" torres":""].filter(Boolean).map(esc).join(" · ")}</div>
+  <div class="pgrid"><div>
+    <h3>Modalidad de administración</h3><p><b>${esc(mod[1])}.</b> ${esc(mod[2])}</p>
+    <div class="pfee"><div class="sm">Honorarios mensuales</div><div class="big">${m0(q.honorarios)}</div><div class="sm">más IVA</div></div>
+    ${PL("IVA ("+P.iva+"%)",money(q.iva))}${PL("Importe mensual total",money(q.total))}
+    ${d.implModo!=="no"&&impl?PL("Cuota única de implementación",d.implModo==="bonificar"?`<s>${m0(impl)}</s> Bonificada`:m0(impl)+" + IVA"):""}
+    ${opt.length?`<h3>Personal operativo opcional</h3>${opt.map(([t,s])=>PL(t,m0(s)+" brutos/mes")).join("")}<p style="color:#686a6c">Contratado y pagado directamente por el condominio, más cargas de ley (aprox. ${m0(opt.reduce((a,[,s])=>a+n(s)*cg,0))} en total). AVEN no aplica margen sobre estos sueldos; su gestión y supervisión están incluidas en los honorarios.</p>`:""}
+    <h3>Alianzas</h3>
+    <p><b>NIVO</b> · empresa hermana. Mantenimiento, reparaciones, electricidad, plomería, pintura, impermeabilización y proyectos de mejora. Se cotiza por separado.</p>
+    <p><b>Haüs</b> · plataforma digital: accesos QR, reservación de amenidades, paquetería, avisos, comunicación y encuestas. Contratación independiente.</p>
+    <h3>Proveedores especializados</h3><p>${esc(P.proveedores)}</p>
+  </div><div>
+    <h3>Alcance de los servicios</h3><ul>${(d.alcance||[]).map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
+    <h3>Condiciones comerciales</h3><p>${esc(d.cond||"").replace(/\n/g,"<br>")}</p>
+    ${d.notas?`<h3>Notas</h3><p>${esc(d.notas).replace(/\n/g,"<br>")}</p>`:""}
+  </div></div>
+  <div class="pfoot"><div class="lema">ORDEN. TRANSPARENCIA. CONFIANZA.</div><div>${[ct.nombre,ct.telefono,ct.correo,ct.web].filter(Boolean).map(esc).join(" · ")||"AVEN · Administración de condominios"}</div></div>`;
+}
+function cotActual(){
+  const R=calc(),d=R.d;
+  return {prospecto_id:linkId||null,condominio:(d.nombre||"").trim(),direccion:(d.direccion||"").trim(),deptos:R.deptos||null,modalidad:(MODAL.find(m=>m[0]===d.modalidad)||MODAL[0])[1],
+    datos:d,resultado:{costo:R.costo,A:R.A,B:R.B,hibrido:R.hibrido,ideal:R.ideal,minimo:R.minimo,competitivo:R.comp,utilidad:R.ut,margen:R.margen,c:R.c,params:P},
+    honorarios:R.fee,iva:+R.iva.toFixed(2),total:+R.total.toFixed(2),implementacion:d.implModo==="no"?0:R.impl,notas:d.notas||"",fecha:new Date().toISOString().slice(0,10)};
+}
+function verProp(q){$("#prop").innerHTML=propuesta(q);$("#pdlg").showModal()}
+$("#bPrev").onclick=()=>verProp(cotActual());
+$("#pClose").onclick=()=>$("#pdlg").close();
+$("#pPrint").onclick=()=>window.print();
+function aviso(t,ok){const m=$("#msg");m.hidden=false;m.className=ok?"ok":"warn";m.textContent=t;scrollTo({top:0,behavior:"smooth"})}
+$("#bSave").onclick=async()=>{
+  const q=cotActual();
+  if(!q.condominio){F("nombre").focus();aviso("Escribe el nombre del condominio.");return}
+  if(!q.deptos){F("deptos").focus();aviso("Captura el número de departamentos.");return}
+  $("#bSave").disabled=true;
+  const r=await sb.from("av_cotizaciones").insert(q).select("id,folio,prospecto_id,fecha").single();
+  $("#bSave").disabled=false;
+  if(r.error){aviso("No se pudo guardar: "+r.error.message);return}
+  q.folio=r.data.folio;q.fecha=r.data.fecha;linkId=r.data.prospecto_id;
+  aviso(`Cotización ${r.data.folio} guardada. Ya aparece en el CRM.`,true);
+  await cargar();verProp(q);
+};
+
+/* ---------- CRM ---------- */
+function fillLink(){
+  const ps=prospectos.slice().sort((a,b)=>(a.negocio==="Nivo")-(b.negocio==="Nivo")||String(a.residencial).localeCompare(b.residencial));
+  $("#fLink").innerHTML=`<option value="">— Nuevo condominio (se agrega al CRM) —</option>`+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.residencial)}${p.contacto?" · "+esc(p.contacto):""} (${esc(p.negocio)})</option>`).join("");
+  $("#fLink").value=prospectos.some(p=>p.id===linkId)?linkId:"";
+}
+$("#fLink").onchange=e=>{linkId=e.target.value||null;const p=prospectos.find(x=>x.id===linkId);if(p){F("nombre").value=p.residencial||"";if(p.deptos)F("deptos").value=p.deptos;calcUI()}};
+
+/* ---------- guardadas ---------- */
+function pintarGuardadas(){
+  const q=$("#gQ").value.trim().toLowerCase();
+  const v=guardadas.filter(g=>!q||(g.condominio+" "+g.folio).toLowerCase().includes(q));
+  $("#gList").innerHTML=v.length?v.map(g=>`<div class="qrow"><span class="sub">${esc(g.folio)}<br>${esc(fmt(g.fecha))}</span><span><b>${esc(g.condominio)}</b><br><span class="sub">${esc(g.modalidad)}${g.deptos?" · "+esc(g.deptos)+" deptos":""}</span></span><span class="m">${m0(g.honorarios)}<br><span class="sub">+ IVA</span></span>
+    <span class="btns"><button class="b sec sm" data-ver="${esc(g.id)}">Propuesta</button><button class="b sec sm" data-abr="${esc(g.id)}">Abrir</button></span></div>`).join(""):`<p class="sub">Aún no hay cotizaciones guardadas.</p>`;
+}
+$("#gQ").oninput=pintarGuardadas;
+$("#gList").onclick=e=>{const v=e.target.dataset.ver,a=e.target.dataset.abr,g=guardadas.find(x=>x.id===(v||a));if(!g)return;
+  if(v)verProp(g);
+  if(a){linkId=g.prospecto_id;fillLink();poner(g.datos||{});vista("cotizar");aviso(`Abriste ${g.folio}. Si guardas, se crea una cotización nueva con otro folio.`,true)}};
+
+/* ---------- parámetros ---------- */
+const PN=[["carga","Carga patronal (%)"],["margenObj","Margen operativo objetivo (%)"],["margenMin","Margen operativo mínimo (%)"],["margenAdmin","Margen comercial del administrador presencial (%)"],["pesoA","Peso del método de costos (%)"],["base","Porcentaje base de gestión (%)"],["minimo","Honorarios mínimos ($)"],["redondeo","Redondeo hacia arriba (múltiplos de $)"],["iva","IVA (%)"],["depto","Costo adicional por departamento ($)"],["punto","Costo por punto de amenidad ($)"],["m2","Costo por m² de áreas comunes ($)"],["trabajador","Supervisión por trabajador ($)"],["km","Costo vehicular por km ($)"],["horaTraslado","Costo por hora de traslado ($)"],["implTarifa","Costo por hora de implementación ($)"]];
+const PO=[["contable","Apoyo administrativo y contable"],["sociosH","Horas de socios al mes"],["sociosTarifa","Costo por hora de socio"],["sistemas","Sistemas y tecnología"],["corp","Gastos corporativos"],["seguros","Seguros"],["conting","Contingencias"],["otros","Otros gastos"]];
+function pintarParams(){
+  const inp=(path,v,step="any")=>`<input type="number" step="${step}" data-p="${path}" value="${esc(v)}">`;
+  $("#pForm").innerHTML=`
+  <div class="panel"><h2>Parámetros financieros</h2><div class="g3">${PN.map(([k,t])=>`<label>${t}${inp(k,P[k])}</label>`).join("")}</div></div>
+  <div class="panel"><h2>Sueldos brutos mensuales</h2><div class="g3">${P.puestos.map((p,i)=>`<label>${esc(p.t)}${inp("puestos."+i+".s",p.s)}</label>`).join("")}
+    <label>Técnico de mantenimiento (operativo)${inp("operativos.mant",P.operativos.mant)}</label><label>Personal de limpieza (operativo)${inp("operativos.limp",P.operativos.limp)}</label></div>
+    <p class="note">Costo laboral = sueldo bruto × (1 + carga patronal).</p></div>
+  <div class="panel"><h2>Factores</h2><div class="g4">${P.segmentos.map((s,i)=>`<label>${esc(s[0])}${inp("segmentos."+i+".1",s[1])}</label>`).join("")}${P.exigencia.map((s,i)=>`<label>${esc(s[0])}${inp("exigencia."+i+".1",s[1])}</label>`).join("")}</div></div>
+  <div class="panel"><h2>Puntos por amenidad</h2><div class="g4">${P.amenidades.map((a,i)=>`<label>${esc(a[0])}${inp("amenidades."+i+".1",a[1])}</label>`).join("")}</div></div>
+  <div class="panel"><h2>Otros costos por condominio (valores iniciales)</h2><div class="g4">${PO.map(([k,t])=>`<label>${t}${inp("otros."+k,P.otros[k])}</label>`).join("")}</div></div>
+  <div class="panel"><h2>Propuesta comercial</h2>
+    <label>Condiciones comerciales (texto inicial)<textarea data-pt="condiciones">${esc(P.condiciones)}</textarea></label>
+    <label style="margin-top:8px">Proveedores especializados<textarea data-pt="proveedores">${esc(P.proveedores)}</textarea></label>
+    <div class="g4" style="margin-top:8px">${[["nombre","Nombre de contacto"],["telefono","Teléfono"],["correo","Correo"],["web","Sitio web"]].map(([k,t])=>`<label>${t}<input data-pt="contacto.${k}" value="${esc(P.contacto[k])}"></label>`).join("")}</div></div>`;
+}
+function setPath(o,path,v){const k=path.split(".");let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k.at(-1)]=v}
+$("#pForm").addEventListener("input",e=>{const p=e.target.dataset.p,t=e.target.dataset.pt;if(p)setPath(P,p,n(e.target.value));if(t)setPath(P,t,e.target.value);$("#pMsg").textContent="Sin guardar"});
+$("#pSave").onclick=async()=>{$("#pMsg").textContent="Guardando…";const r=await sb.from("av_config").upsert({id:1,params:P,actualizado:new Date().toISOString()});
+  $("#pMsg").textContent=r.error?"No se pudo guardar: "+r.error.message:"Guardado.";if(!r.error){const d=leer();armarSelects();poner(d)}};
+$("#pReset").onclick=()=>{P=structuredClone(DEF);pintarParams();$("#pMsg").textContent="Valores iniciales cargados. Toca “Guardar parámetros” para conservarlos."};
+
+/* ---------- vistas y arranque ---------- */
+function vista(v){$$(".chip[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#vCotizar").hidden=v!=="cotizar";$("#vGuardadas").hidden=v!=="guardadas";$("#vParams").hidden=v!=="params";$("#totbar").hidden=v!=="cotizar";
+  if(v==="params")pintarParams();if(v==="guardadas")pintarGuardadas();if(v==="cotizar")calcUI()}
+$$(".chip[data-v]").forEach(b=>b.onclick=()=>vista(b.dataset.v));
+async function cargar(){
+  const [c,p,g]=await Promise.all([sb.from("av_config").select("params").eq("id",1).maybeSingle(),sb.from("nv_prospectos").select("id,residencial,contacto,deptos,negocio").order("residencial"),sb.from("av_cotizaciones").select("*").order("creado",{ascending:false})]);
+  if(c.error||p.error||g.error){aviso("No se pudo cargar: "+(c.error||p.error||g.error).message);return false}
+  prospectos=p.data;guardadas=g.data;
+  return c.data?.params||{};
+}
+async function arrancar(){
+  $("#app").hidden=false;$("#totbar").hidden=false;
+  const cfg=await cargar();if(cfg===false)return;
+  P=merge(structuredClone(DEF),cfg);
+  armarSelects();valoresIniciales();F("modalidad").value="sin";proponerEquipo();
+  const qp=new URLSearchParams(location.search),pid=qp.get("p");
+  if(pid&&prospectos.some(x=>x.id===pid)){linkId=pid;const x=prospectos.find(y=>y.id===pid);F("nombre").value=x.residencial||"";if(x.deptos)F("deptos").value=x.deptos}
+  fillLink();calcUI();
+  const crm=(window.NV_CONFIG||{}).CRM_URL;if(crm)$("#crmLink").href=crm;
+}
+$("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("#ldlg").addEventListener("cancel",e=>e.preventDefault());
+$("#fLogin").onsubmit=async e=>{e.preventDefault();const pin=e.target.pin.value.trim();if(!pin)return;
+  const {error}=await sb.auth.signInWithPassword({email:(window.NV_CONFIG||{}).ADMIN_EMAIL,password:pin});
+  if(error){$("#loginErr").textContent="Clave incorrecta.";e.target.pin.value="";return}
+  $("#ldlg").close();arrancar()};
+(async()=>{
+  if(!sb){document.body.innerHTML="<p style='padding:20px'>Falta configurar config.js.</p>";return}
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)arrancar();else $("#ldlg").showModal();
+})();
+}
+</script>
+</body>
+</html>
